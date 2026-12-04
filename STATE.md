@@ -1,7 +1,7 @@
 # STATE.md — resume in seconds (current only; ≤6k chars, tested)
 
-Updated: 2026-12-04 (QT-36). History → docs/archive/STATE_2026-12-04_QT36.md (verbatim). Box done: QT-36 →
-docs/reports/QT-36.md.
+Updated: 2026-12-04 evening (QT-37A). History → docs/archive/STATE_2026-12-04_QT37A.md (verbatim). Box done:
+QT-37A → docs/reports/QT-37A.md.
 
 Phase: v2 BUILDING, the FORWARD PATH (P23). **S0–S5 DONE; S6 CLOSED (no survivor); S9 OPEN — the advisor is
 LIVE (armed 2026-10-20)** (S3 close = QT-13 + QT-13b). No pick survived (S6 0/30, S9 0/12, P19 0/18).
@@ -13,6 +13,12 @@ LIVE (armed 2026-10-20)** (S3 close = QT-13 + QT-13b). No pick survived (S6 0/30
   correctly in PRACTICE (Stage 2); his own words. 2%/month = stretch target, display only.
 - S5b safety test (QT-36): neither "sell, stay in cash" nor the three-layer failsafe passed (0 of 3 paths;
   docs/research/S5b_failsafe_results_2026-12.md). **Today's rule stays**; no failsafe wired.
+
+## P24 — his words (Fri 4 Dec 19:50–19:52 UK): "why am i still having backtests run? remove them please"
+- Back-testing ENDS. S5c, the gauge's 2025/26 replay, the news trial: DROPPED (news only as a Stage 3 forward
+  paper test). **The lock (QT-37A):** every qb2/research `main()` and firewall.load/score refuse (one line,
+  exit 4) unless data/research/BACKTEST_GO.json holds his words dated within 24 h. No code writes it.
+- No back-test ran after QT-36 closed (07:18). The :50 window = status push's `git` (QT-37 Part A, Monday).
 
 ## Rule system (WI-0001 → docs/reports/WI-0001.md)
 Every commit names an open work item: `python -m qb2.tools.work_door add item.json | close ID | list`.
@@ -37,16 +43,18 @@ Fri 13 Nov 19:09 and 20:21: its memory guard stopped two recorder runs (the PC 9
 ## NEXT
 1. **Stage 2:** a real Trading 212 stop order proven in the PRACTICE account (needs his GO words, as every order
    does); then trim the retired bot code once tests prove nothing calls it.
-2. His word on QT-36's new decision (S5c, below). CSH2 split / VWRL buy only after his GO words; never twice.
+2. Monday: QT-37 (Part A hides the status push's `git` window). CSH2 split / VWRL buy only after his GO
+   words; never twice.
 
-## DECISION REQUESTED (open; words in docs/reports/QT-36.md)
-- **New: auto-sell after S5b failed.** Default: no change. GO: "GO on S5c: pre-register and test today's advisor
-  rule with its R6 re-buy, and its cash in CSH2, by the S5b PASS rule; wire it as the auto-sell only if it passes."
+## DECISION REQUESTED (open; words in docs/reports/QT-37A.md)
+- **New: retire v1** (paper only, NVDA in cash since 9 Nov). Default: leave. GO: "GO on retiring v1: disable
+  QuantBot-Daily and QuantBot-Monthly."
 - **CSH2 split in the anchor ledger (blocks every --live).** Default: wait. **VWRL anchor:** not bought.
-  **CSH2.L in the store:** wait. **News trial:** not run (conflicts with P23). **QT-34 PROPOSE 1, morning wake,
+  **CSH2.L in the store:** wait. **QT-34 PROPOSE 1, morning wake,
   SEC contact, D1 risk rule:** defaults as built. Holdout WAITING: none.
 
 ## Standing GOs (operator words, verbatim)
+- 2026-12-04 19:50–19:52 (QT-37A): *"why am i still having backtests run? remove them please"* (P24).
 - 2026-12-03 01:52 (QT-36): *"go with the forward path, auto-sell, remove the bot"* (P23).
 - 2026-11-09 (QT-31): *"Do not ask for permission to do things, i will be gone after i paste it"*.
 - 2026-11-08 (QT-30): *"GO with defaults"* = CLAUDE.md limit 4,100; any order still needs his words.
@@ -70,4 +78,4 @@ Fri 13 Nov 19:09 and 20:21: its memory guard stopped two recorder runs (the PC 9
 - The intraday recorder (1-minute bars for the bot's names) still runs: data, not bot code; Stage 2's call.
 
 ## Fingerprints
-v1 4add56ec…743b6. Advisor daily (a) 6883791f…97b1, (b) f7aae670…768e (QT-36, unchanged). qb2 code 44b74a1a…cd33b.
+v1 4add56ec…743b6. Advisor daily (a) 6883791f…97b1, (b) f7aae670…768e (QT-36, unchanged). qb2 code 3a9d15c2…6de1b7 (QT-37A).
