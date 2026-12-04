@@ -1,0 +1,537 @@
+[cap] clear of the schedule (waited 0 min)
+[cap] capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt37a_backtest_lock.py tests/plan/test_plan_v3.py
+FFFFFFFFFFFFFFFF.........F.F.....................F...................... [ 42%]
+.F...................................................................... [ 84%]
+.........................F.                                              [100%]
+================================== FAILURES ===================================
+____ test_each_research_entry_point_refuses_without_his_go[adv0_describe] _____
+
+runner = 'adv0_describe'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point0')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C96864CAD0>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/adv0_describe.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/adv0_describe.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C9680DBF10>)
+E        +    where <ast.Call object at 0x000001C9680DBF10> = _first_call(<ast.FunctionDef object at 0x000001C9680DA890>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+____ test_each_research_entry_point_refuses_without_his_go[advisor_drills] ____
+
+runner = 'advisor_drills'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point1')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C967FFCE10>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/advisor_drills.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/advisor_drills.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C9682CA190>)
+E        +    where <ast.Call object at 0x000001C9682CA190> = _first_call(<ast.FunctionDef object at 0x000001C9682C80D0>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+_____ test_each_research_entry_point_refuses_without_his_go[advisor_run] ______
+
+runner = 'advisor_run'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point2')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C968272990>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/advisor_run.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/advisor_run.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C968836C10>)
+E        +    where <ast.Call object at 0x000001C968836C10> = _first_call(<ast.FunctionDef object at 0x000001C968836690>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+_____ test_each_research_entry_point_refuses_without_his_go[brake_report] _____
+
+runner = 'brake_report'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point3')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C9685F90F0>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/brake_report.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/brake_report.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C968395890>)
+E        +    where <ast.Call object at 0x000001C968395890> = _first_call(<ast.FunctionDef object at 0x000001C968395710>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+______ test_each_research_entry_point_refuses_without_his_go[cm_drills] _______
+
+runner = 'cm_drills'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point4')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C9685F95B0>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/cm_drills.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/cm_drills.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C968916750>)
+E        +    where <ast.Call object at 0x000001C968916750> = _first_call(<ast.FunctionDef object at 0x000001C968916110>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+________ test_each_research_entry_point_refuses_without_his_go[cm_run] ________
+
+runner = 'cm_run'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point5')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C9680E1B50>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/cm_run.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/cm_run.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C96818BB90>)
+E        +    where <ast.Call object at 0x000001C96818BB90> = _first_call(<ast.FunctionDef object at 0x000001C96818B310>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+____ test_each_research_entry_point_refuses_without_his_go[failsafe_data] _____
+
+runner = 'failsafe_data'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point6')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C9685BE360>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/failsafe_data.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/failsafe_data.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C9681874D0>)
+E        +    where <ast.Call object at 0x000001C9681874D0> = _first_call(<ast.FunctionDef object at 0x000001C968184F90>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+_____ test_each_research_entry_point_refuses_without_his_go[failsafe_run] _____
+
+runner = 'failsafe_run'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point7')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C9685BDD00>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/failsafe_run.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/failsafe_run.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C96879DAD0>)
+E        +    where <ast.Call object at 0x000001C96879DAD0> = _first_call(<ast.FunctionDef object at 0x000001C96807AC10>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+______ test_each_research_entry_point_refuses_without_his_go[known_null] ______
+
+runner = 'known_null'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point8')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C968683850>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/known_null.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/known_null.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C96834F850>)
+E        +    where <ast.Call object at 0x000001C96834F850> = _first_call(<ast.FunctionDef object at 0x000001C968726110>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+_____ test_each_research_entry_point_refuses_without_his_go[p15_coverage] _____
+
+runner = 'p15_coverage'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point9')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C96899C150>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/p15_coverage.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/p15_coverage.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C9682F56D0>)
+E        +    where <ast.Call object at 0x000001C9682F56D0> = _first_call(<ast.FunctionDef object at 0x000001C9682F5290>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+_______ test_each_research_entry_point_refuses_without_his_go[p19_run] ________
+
+runner = 'p19_run'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point10')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C9683E54F0>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/p19_run.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/p19_run.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C9689D3210>)
+E        +    where <ast.Call object at 0x000001C9689D3210> = _first_call(<ast.FunctionDef object at 0x000001C9689D2BD0>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+_____ test_each_research_entry_point_refuses_without_his_go[s07_describe] _____
+
+runner = 's07_describe'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point11')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C96828F5C0>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/s07_describe.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/s07_describe.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C9680DA110>)
+E        +    where <ast.Call object at 0x000001C9680DA110> = _first_call(<ast.FunctionDef object at 0x000001C9680D8A10>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+________ test_each_research_entry_point_refuses_without_his_go[s6_run] ________
+
+runner = 's6_run'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point12')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C9680A8050>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/s6_run.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/s6_run.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C96813C2D0>)
+E        +    where <ast.Call object at 0x000001C96813C2D0> = _first_call(<ast.FunctionDef object at 0x000001C96813C690>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+___ test_each_research_entry_point_refuses_without_his_go[stop_description] ___
+
+runner = 'stop_description'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_each_research_entry_point13')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C9680A9010>
+
+    @pytest.mark.parametrize("runner", RUNNERS)
+    def test_each_research_entry_point_refuses_without_his_go(runner: str, no_go: Path,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source(f"qb2/research/{runner}.py", "main")
+
+tests\qb2\test_qt37a_backtest_lock.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/stop_description.py', name = 'main'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/stop_description.py: main() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C96824E190>)
+E        +    where <ast.Call object at 0x000001C96824E190> = _first_call(<ast.FunctionDef object at 0x000001C968752350>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+_______________ test_the_firewall_refuses_without_his_go[load] ________________
+
+door = 'load'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_the_firewall_refuses_with0')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C96843CEF0>
+
+    @pytest.mark.parametrize("door", FIREWALL_DOORS)
+    def test_the_firewall_refuses_without_his_go(door: str, no_go: Path,
+                                                 capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source("qb2/research/firewall.py", door)
+
+tests\qb2\test_qt37a_backtest_lock.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/firewall.py', name = 'load'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/firewall.py: load() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C968092110>)
+E        +    where <ast.Call object at 0x000001C968092110> = _first_call(<ast.FunctionDef object at 0x000001C968093110>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+_______________ test_the_firewall_refuses_without_his_go[score] _______________
+
+door = 'score'
+no_go = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_the_firewall_refuses_with1')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001C96824A990>
+
+    @pytest.mark.parametrize("door", FIREWALL_DOORS)
+    def test_the_firewall_refuses_without_his_go(door: str, no_go: Path,
+                                                 capsys: pytest.CaptureFixture[str]) -> None:
+>       _locked_in_source("qb2/research/firewall.py", door)
+
+tests\qb2\test_qt37a_backtest_lock.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rel = 'qb2/research/firewall.py', name = 'score'
+
+    def _locked_in_source(rel: str, name: str) -> None:
+        """Never CALL an unlocked door from a test: that would run a real back-test (QT-37A's first
+        red run nearly did; the cap was held by the 20:00 recorder, so it waited and ran nothing)."""
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+>       assert _asks_for_go(_first_call(fn)), f"{rel}: {name}() does not ask for his back-test GO first"
+E       AssertionError: qb2/research/firewall.py: score() does not ask for his back-test GO first
+E       assert False
+E        +  where False = _asks_for_go(<ast.Call object at 0x000001C9683AB290>)
+E        +    where <ast.Call object at 0x000001C9683AB290> = _first_call(<ast.FunctionDef object at 0x000001C9684432D0>)
+
+tests\qb2\test_qt37a_backtest_lock.py:56: AssertionError
+_________________ test_his_fresh_words_let_a_back_test_start __________________
+
+tmp_path = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-482/test_his_fresh_words_let_a_bac0')
+
+    def test_his_fresh_words_let_a_back_test_start(tmp_path: Path) -> None:
+        assert backtest_go.refusal(_go(), NOW) is None
+        assert backtest_go.refusal(_go(said="2026-12-03T20:01:00+00:00"), NOW) is None      # 23 h 59 m
+        go = tmp_path / "BACKTEST_GO.json"
+        go.write_text(_go(), encoding="utf-8")
+        backtest_go.require(go, NOW)                                                          # no refusal
+>       governor.assert_capped(backtest=True, go_file=go, now=NOW, verify=lambda: [], start_watch=False)
+E       TypeError: assert_capped() got an unexpected keyword argument 'backtest'
+
+tests\qb2\test_qt37a_backtest_lock.py:104: TypeError
+_______ test_every_back_test_door_asks_for_his_go_and_nothing_else_does _______
+
+    def test_every_back_test_door_asks_for_his_go_and_nothing_else_does() -> None:
+>       assert lock_breaches(ROOT) == []
+E       AssertionError: assert ['qb2/researc...O first', ...] == []
+E         
+E         Left contains 16 more items, first extra item: 'qb2/research/adv0_describe.py: main() does not ask for his back-test GO first'
+E         Use -v to get more diff
+
+tests\qb2\test_qt37a_backtest_lock.py:147: AssertionError
+_______________________ test_every_decision_is_present ________________________
+
+    def test_every_decision_is_present() -> None:
+        blocks = decision_blocks()
+        missing = [p for p in DECISION_IDS if p not in blocks]
+>       assert missing == [], f"the plan is missing decisions: {missing}"
+E       AssertionError: the plan is missing decisions: ['P24']
+E       assert ['P24'] == []
+E         
+E         Left contains one more item: 'P24'
+E         Use -v to get more diff
+
+tests\plan\test_plan_v3.py:186: AssertionError
+_____________ test_every_decision_names_a_non_empty_enforcer[P24] _____________
+
+decision = 'P24'
+
+    @pytest.mark.parametrize("decision", DECISION_IDS)
+    def test_every_decision_names_a_non_empty_enforcer(decision: str) -> None:
+        """A rule with nothing to enforce it is a wish."""
+        block = decision_blocks().get(decision, "")
+>       assert block, f"{decision} has no block"
+E       AssertionError: P24 has no block
+E       assert ''
+
+tests\plan\test_plan_v3.py:195: AssertionError
+_______ test_p24_ends_back_testing_in_his_words_and_keeps_the_live_rule _______
+
+    def test_p24_ends_back_testing_in_his_words_and_keeps_the_live_rule() -> None:
+        """His words verbatim; S5c, the gauge replay and the news trial DROPPED; the live rule unchanged."""
+>       block = " ".join(decision_blocks()["P24"].split())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'P24'
+
+tests\plan\test_plan_v3.py:930: KeyError
+=========================== short test summary info ===========================
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[adv0_describe]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[advisor_drills]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[advisor_run]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[brake_report]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[cm_drills]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[cm_run]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[failsafe_data]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[failsafe_run]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[known_null]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[p15_coverage]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[p19_run]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[s07_describe]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[s6_run]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_each_research_entry_point_refuses_without_his_go[stop_description]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_the_firewall_refuses_without_his_go[load]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_the_firewall_refuses_without_his_go[score]
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_his_fresh_words_let_a_back_test_start
+FAILED tests/qb2/test_qt37a_backtest_lock.py::test_every_back_test_door_asks_for_his_go_and_nothing_else_does
+FAILED tests/plan/test_plan_v3.py::test_every_decision_is_present - Assertion...
+FAILED tests/plan/test_plan_v3.py::test_every_decision_names_a_non_empty_enforcer[P24]
+FAILED tests/plan/test_plan_v3.py::test_p24_ends_back_testing_in_his_words_and_keeps_the_live_rule
+21 failed, 150 passed in 6.43s
+[cap] finished with exit code 1; peak memory 0.56 GB of 25.35 GB

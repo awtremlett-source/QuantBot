@@ -1,0 +1,129 @@
+# logs/cap/cap.log, every line dated 2026-12-04 up to 20:14 UTC (UK = UTC in December). Copied by QT-37A as evidence.
+2026-12-04T06:20:06+00:00 pid 27556 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q tests/plan/test_plan_v3.py -k p23 or s6_is or every_decision
+2026-12-04T06:20:07+00:00 pid 27556 finished with exit code 1; peak memory 0.04 GB of 25.35 GB
+2026-12-04T06:21:55+00:00 pid 22284 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q tests/plan tests/wall
+2026-12-04T06:22:13+00:00 pid 22284 finished with exit code 1; peak memory 0.62 GB of 25.35 GB
+2026-12-04T06:24:54+00:00 pid 2096 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q tests/qb2/test_qt36_failsafe.py
+2026-12-04T06:24:56+00:00 pid 2096 finished with exit code 2; peak memory 0.55 GB of 25.35 GB
+2026-12-04T06:25:51+00:00 pid 15072 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q tests/qb2/test_qt36_failsafe.py
+2026-12-04T06:25:53+00:00 pid 15072 finished with exit code 1; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:25:57+00:00 pid 8284 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q tests/qb2/test_qt36_failsafe.py
+2026-12-04T06:25:59+00:00 pid 8284 finished with exit code 0; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:26:08+00:00 pid 32400 REFUSED (not inside the cap): it was not started through qb2.tools.capped
+2026-12-04T06:26:09+00:00 pid 26344 REFUSED (not inside the cap): it was not started through qb2.tools.capped
+2026-12-04T06:26:15+00:00 pid 22968 REFUSED (not inside the cap): it was not started through qb2.tools.capped
+2026-12-04T06:26:21+00:00 pid 14992 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt36_failsafe.py
+2026-12-04T06:26:23+00:00 pid 14992 finished with exit code 1; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:26:23+00:00 pid 21676 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt36_failsafe.py
+2026-12-04T06:26:25+00:00 pid 21676 finished with exit code 1; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:26:30+00:00 pid 9156 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan tests/wall tests/qb2/test_qt36_failsafe.py tests/qb2/test_lean_lines.py tests/qb2/test_work
+2026-12-04T06:26:56+00:00 pid 9156 finished with exit code 1; peak memory 0.63 GB of 25.35 GB
+2026-12-04T06:27:30+00:00 pid 15820 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m qb2.research.failsafe_data
+2026-12-04T06:27:33+00:00 pid 15820 finished with exit code 0; peak memory 0.57 GB of 25.35 GB
+2026-12-04T06:28:39+00:00 pid 19084 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m qb2.research.failsafe_run
+2026-12-04T06:28:45+00:00 pid 19084 finished with exit code 1; peak memory 0.55 GB of 25.35 GB
+2026-12-04T06:28:51+00:00 pid 34276 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m qb2.research.failsafe_run
+2026-12-04T06:28:58+00:00 pid 34276 finished with exit code 0; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:30:03+00:00 pid 10772 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan tests/wall tests/qb2/test_qt36_failsafe.py tests/qb2/test_lean_lines.py tests/qb2/test_work
+2026-12-04T06:30:37+00:00 pid 10772 finished with exit code 1; peak memory 0.63 GB of 25.35 GB
+2026-12-04T06:32:40+00:00 pid 26368 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt36_bot_retired.py
+2026-12-04T06:32:43+00:00 pid 26368 finished with exit code 1; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:33:11+00:00 pid 10948 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt36_bot_retired.py tests/qb2/test_qt29_bot_pot.py tests/qb2/test_qt23_schedule.py test
+2026-12-04T06:33:16+00:00 pid 10948 finished with exit code 2; peak memory 0.57 GB of 25.35 GB
+2026-12-04T06:33:25+00:00 pid 28460 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt36_bot_retired.py tests/qb2/test_qt29_bot_pot.py tests/qb2/test_qt23_schedule.py test
+2026-12-04T06:36:21+00:00 pid 28460 finished with exit code 0; peak memory 0.72 GB of 25.35 GB
+2026-12-04T06:36:48+00:00 pid 25712 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan tests/wall tests/qb2/test_qt36_bot_retired.py tests/qb2/test_lean_lines.py tests/qb2/test_w
+2026-12-04T06:37:16+00:00 pid 25712 finished with exit code 1; peak memory 0.63 GB of 25.35 GB
+2026-12-04T06:38:43+00:00 pid 28820 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt36_weather_page.py
+2026-12-04T06:38:46+00:00 pid 28820 finished with exit code 0; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:38:57+00:00 pid 9412 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt36_weather_page.py
+2026-12-04T06:39:00+00:00 pid 9412 finished with exit code 1; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:39:00+00:00 pid 12096 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt36_weather_page.py
+2026-12-04T06:39:03+00:00 pid 12096 finished with exit code 1; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:39:19+00:00 pid 24560 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -c 
+2026-12-04T06:39:24+00:00 pid 24560 finished with exit code 0; peak memory 0.59 GB of 25.35 GB
+2026-12-04T06:39:33+00:00 pid 29252 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m qb2.research.failsafe_run
+2026-12-04T06:39:40+00:00 pid 29252 finished with exit code 0; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:39:44+00:00 pid 25360 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan tests/wall tests/qb2/test_qt36_failsafe.py tests/qb2/test_qt36_bot_retired.py tests/qb2/tes
+2026-12-04T06:40:46+00:00 pid 25360 finished with exit code 1; peak memory 0.72 GB of 25.35 GB
+2026-12-04T06:41:11+00:00 pid 29508 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt36_weather_page.py tests/qb2/test_qt36_bot_retired.py
+2026-12-04T06:41:15+00:00 pid 29508 finished with exit code 0; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:41:21+00:00 pid 27356 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt36_weather_page.py
+2026-12-04T06:41:24+00:00 pid 27356 finished with exit code 1; peak memory 0.56 GB of 25.35 GB
+2026-12-04T06:41:24+00:00 pid 20212 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan tests/wall tests/qb2/test_qt36_failsafe.py tests/qb2/test_qt36_bot_retired.py tests/qb2/tes
+2026-12-04T06:42:28+00:00 pid 20212 finished with exit code 1; peak memory 0.72 GB of 25.35 GB
+2026-12-04T06:42:47+00:00 pid 8600 clear of the schedule (waited 0 min)
+2026-12-04T06:42:47+00:00 pid 8600 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2 tests/plan tests/wall
+2026-12-04T06:43:23+00:00 pid 18772 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m qb2.tools.fingerprint
+2026-12-04T06:43:23+00:00 pid 18772 finished with exit code 0; peak memory 1.21 GB of 25.35 GB
+2026-12-04T06:43:28+00:00 pid 30768 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -c 
+2026-12-04T06:43:34+00:00 pid 30768 finished with exit code 0; peak memory 1.95 GB of 25.35 GB
+2026-12-04T06:45:09+00:00 pid 22596 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan tests/wall tests/qb2/test_work_items.py tests/qb2/test_lean_lines.py
+2026-12-04T06:45:39+00:00 pid 22596 finished with exit code 1; peak memory 2.41 GB of 25.35 GB
+2026-12-04T06:50:22+00:00 pid 8600 finished with exit code 1; peak memory 2.41 GB of 25.35 GB
+2026-12-04T07:00:01+00:00 pid 16780 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T07:17:04+00:00 pid 16780 finished with exit code 0; peak memory 1.36 GB of 25.35 GB
+2026-12-04T07:17:23+00:00 pid 9844 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan tests/wall tests/qb2/test_qt23r_cap.py tests/qb2/test_qt36_failsafe.py tests/qb2/test_qt36_
+2026-12-04T07:18:24+00:00 pid 9844 finished with exit code 1; peak memory 1.22 GB of 25.35 GB
+2026-12-04T07:18:39+00:00 pid 23176 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan tests/qb2/test_work_items.py
+2026-12-04T07:18:59+00:00 pid 23176 finished with exit code 0; peak memory 0.62 GB of 25.35 GB
+2026-12-04T08:00:01+00:00 pid 31220 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T08:05:33+00:00 pid 31220 finished with exit code 0; peak memory 1.10 GB of 25.35 GB
+2026-12-04T08:50:01+00:00 pid 14912 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T08:50:05+00:00 pid 14912 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T09:00:01+00:00 pid 22016 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T09:05:37+00:00 pid 22016 finished with exit code 0; peak memory 1.10 GB of 25.35 GB
+2026-12-04T09:50:01+00:00 pid 11916 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T09:50:06+00:00 pid 11916 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T10:00:01+00:00 pid 5684 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T10:06:00+00:00 pid 5684 finished with exit code 0; peak memory 1.11 GB of 25.35 GB
+2026-12-04T10:50:01+00:00 pid 6220 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T10:50:05+00:00 pid 6220 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T11:00:01+00:00 pid 16184 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T11:06:05+00:00 pid 16184 finished with exit code 0; peak memory 1.10 GB of 25.35 GB
+2026-12-04T11:50:01+00:00 pid 10904 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T11:50:05+00:00 pid 10904 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T12:00:01+00:00 pid 10108 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T12:06:08+00:00 pid 10108 finished with exit code 0; peak memory 1.10 GB of 25.35 GB
+2026-12-04T12:50:01+00:00 pid 17396 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T12:50:06+00:00 pid 17396 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T13:00:01+00:00 pid 5304 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T13:06:08+00:00 pid 5304 finished with exit code 0; peak memory 1.11 GB of 25.35 GB
+2026-12-04T13:50:01+00:00 pid 23916 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T13:50:05+00:00 pid 23916 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T14:00:01+00:00 pid 21292 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T14:06:09+00:00 pid 21292 finished with exit code 0; peak memory 1.10 GB of 25.35 GB
+2026-12-04T14:50:01+00:00 pid 29008 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T14:50:05+00:00 pid 29008 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T15:00:01+00:00 pid 6552 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T15:06:25+00:00 pid 6552 finished with exit code 0; peak memory 1.11 GB of 25.35 GB
+2026-12-04T15:50:01+00:00 pid 14636 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T15:50:06+00:00 pid 14636 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T16:00:01+00:00 pid 22140 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T16:06:38+00:00 pid 22140 finished with exit code 0; peak memory 1.11 GB of 25.35 GB
+2026-12-04T16:50:01+00:00 pid 19344 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T16:50:05+00:00 pid 19344 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T17:00:01+00:00 pid 18996 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T17:02:12+00:00 pid 18996 finished with exit code 0; peak memory 1.11 GB of 25.35 GB
+2026-12-04T17:50:01+00:00 pid 32884 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T17:50:05+00:00 pid 32884 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T18:00:01+00:00 pid 3916 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T18:01:37+00:00 pid 3916 finished with exit code 0; peak memory 1.12 GB of 25.35 GB
+2026-12-04T18:50:01+00:00 pid 16548 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T18:50:06+00:00 pid 16548 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T19:00:01+00:00 pid 15836 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T19:01:37+00:00 pid 15836 finished with exit code 0; peak memory 1.11 GB of 25.35 GB
+2026-12-04T19:50:02+00:00 pid 13692 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.status_push
+2026-12-04T19:50:10+00:00 pid 13692 finished with exit code 0; peak memory 0.77 GB of 25.35 GB
+2026-12-04T20:00:02+00:00 pid 13864 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: C:\Users\mtrem\TRADING\.venv-qb2\Scripts\pythonw.exe -m qb2.tools.record_now
+2026-12-04T20:13:06+00:00 pid 13864 finished with exit code 0; peak memory 1.14 GB of 25.35 GB
+2026-12-04T20:13:16+00:00 pid 31780 clear of the schedule (waited 0 min)
+2026-12-04T20:13:16+00:00 pid 31780 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt37a_backtest_lock.py tests/plan/test_plan_v3.py
+2026-12-04T20:13:26+00:00 pid 31780 finished with exit code 1; peak memory 0.56 GB of 25.35 GB
+2026-12-04T20:13:49+00:00 pid 28788 clear of the schedule (waited 0 min)
+2026-12-04T20:13:49+00:00 pid 28788 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan/test_plan_v3.py
+2026-12-04T20:13:53+00:00 pid 28788 finished with exit code 0; peak memory 0.04 GB of 25.35 GB
+2026-12-04T20:14:02+00:00 pid 35372 clear of the schedule (waited 0 min)
+2026-12-04T20:14:02+00:00 pid 35372 capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan tests/wall
+2026-12-04T20:14:37+00:00 pid 35372 finished with exit code 1; peak memory 0.62 GB of 25.35 GB
+# plus 13 'waiting for it' lines 20:00-20:03 from QT-37A's first red run (pid 29176), which never started: the 20:00 recorder held the cap.

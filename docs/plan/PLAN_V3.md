@@ -644,6 +644,28 @@ tests/qb2/test_qt36_failsafe.py (the known-answer checks, the auto-sell, a missi
 itself, the 2% line unreadable by sizing or risk code); tests/qb2/test_qt36_bot_retired.py (no scheduled
 path imports retired bot code; the bot pot's record frozen, not deleted).
 
+**P24 — Back-testing ENDS; it starts again only on his own fresh words (QT-37A).**
+The operator's words, verbatim (Fri 4 Dec 2026, 19:50–19:52 UK): *"why am i still having backtests run?
+remove them please"* · *"some are still running and started just now, please remove them"* · *"Lets run the
+removal part right now."*
+1. **Back-testing ENDS.** No replay of history runs, of any kind, unless he says so. P23 already ended the
+   hunt for chart/price strategies; P24 ends the rest.
+2. **DROPPED:** S5c (testing today's rule with its R6 re-buy and CSH2 cash), the weather gauge's 2025/26
+   replay, and the news trial (docs/research/news_trial_prereg_DRAFT.md, marked DROPPED and kept). News may
+   return only as a **forward paper test in Stage 3**, never back-tested.
+3. **The live rule stays as it is:** ADV-0 holds VWRL; a 15% stop below the highest close (10% unsettled),
+   raise-only; a crossed stop is an URGENT-EXIT alert, counted as sold at the next open in the as-if record;
+   R6 buys back. The weather gauge stays **display only**.
+4. **A lock, not a promise.** Every back-test entry point (each `main()` in qb2/research, and the firewall's
+   `load` and `score`) refuses to start, in one plain line and a non-zero exit, unless
+   data/research/BACKTEST_GO.json exists and holds his own words with a date within 24 hours. No code writes
+   that file; only a box quoting his words creates it. The daily forward work (the recorder, the status push,
+   the advisor's daily step, shadow-rule scoring on live prices, the weather gauge) never asks for it.
+
+*Enforcer:* tests/plan/test_plan_v3.py (these words); tests/qb2/test_qt37a_backtest_lock.py (each door
+refuses without the GO, red first; nothing else asks for it; nothing writes the file; the forward work never
+reaches a locked door).
+
 ---
 
 ## Carried from V2

@@ -1,3 +1,7 @@
+> **DROPPED (P24, QT-37A, Fri 4 Dec 2026).** His words: *"why am i still having backtests run? remove them
+> please"*. Back-testing ENDS (PLAN_V3 P24): this trial will NOT be registered or run. News may return only as a
+> forward paper test in Stage 3. Kept, not deleted, as the record of what was drafted.
+
 # News trial — pre-registration DRAFT (QT-35 B3, 2026-11-17)
 
 **Status: DRAFT. NOT registered, NOT run. The trial count N stays 62.** It becomes a registration only on the

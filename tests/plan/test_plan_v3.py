@@ -89,8 +89,8 @@ OPERATOR_WORDS: tuple[str, ...] = (
 )
 
 # P18/P19 agreed 2026-10-03, P20 agreed 2026-10-04, P21 chosen 2026-10-29 (G3, QT-29),
-# P22 accepted 2026-11-08 (QT-30), P23 decided 2026-12-03 (QT-36) -- verbatim.
-DECISION_IDS: tuple[str, ...] = tuple(f"P{n}" for n in range(1, 24))
+# P22 accepted 2026-11-08 (QT-30), P23 decided 2026-12-03 (QT-36), P24 2026-12-04 (QT-37A) -- verbatim.
+DECISION_IDS: tuple[str, ...] = tuple(f"P{n}" for n in range(1, 25))
 STAGE_IDS: tuple[str, ...] = (
     "S0", "S1", "S2a", "S2b", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10",
     "S11", "S12", "S13", "S14", "S15",
@@ -915,6 +915,23 @@ def test_p23_keeps_his_words_the_go_live_gate_and_the_display_only_target() -> N
     for must in ("N stays 62", "S6 CLOSES", "no survivor", "85%", "15%", "as-if", "CSH2", "DISARMED",
                  "at least 3 months", "PRACTICE account", "his own words", "STRETCH TARGET",
                  "display line only", "never change sizing"):
+        assert must in block, must
+
+
+# ------------------------------------------- QT-37A: back-testing ends, P24 ---
+
+P24_WORDS = ("why am i still having backtests run? remove them please",
+             "some are still running and started just now, please remove them",
+             "Lets run the removal part right now.")
+
+
+def test_p24_ends_back_testing_in_his_words_and_keeps_the_live_rule() -> None:
+    """His words verbatim; S5c, the gauge replay and the news trial DROPPED; the live rule unchanged."""
+    block = " ".join(decision_blocks()["P24"].split())
+    assert all(words in block for words in P24_WORDS) and "Fri 4 Dec 2026" in block
+    for must in ("ENDS", "S5c", "2025/26 replay", "news trial", "DROPPED", "forward paper test in Stage 3",
+                 "ADV-0", "15% stop", "10% unsettled", "R6", "display only", "BACKTEST_GO.json",
+                 "within 24 hours", "tests/qb2/test_qt37a_backtest_lock.py"):
         assert must in block, must
 
 
