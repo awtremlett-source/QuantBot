@@ -46,7 +46,7 @@ def load(interval: str, *, entries: Sequence[Mapping[str, Any]] | None = None,
          transform: Transform | None = None, clean_root: Path | None = None,
          ) -> tuple[list[NameData], list[str]]:
     """Every agreed name's unsealed bars, or the reason it was left out."""
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     rows = list(entries if entries is not None else universe.bot_entries())
     groups = bet_groups.load()
     bets = sorted({bet_groups.group_of(str(e["yfinance"]), groups) for e in rows})
@@ -176,7 +176,7 @@ def score(token: preregister.Registered, make: Callable[[NameData], Strategy],
           log_path: Path | None = trial_log.DEFAULT_TRIAL_LOG, n_trials: int = 0,
           final: holdout.HoldoutPass | None = None, skill_free: SkillFree | None = None,
           ) -> FirewallResult:
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     registered = preregister.check(token)
     seen = portfolio(registered, make, data, interval, stress, final)
     flat = seen.marked.to_numpy(dtype=float)

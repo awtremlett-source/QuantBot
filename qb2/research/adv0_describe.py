@@ -128,7 +128,7 @@ def describe(bars: pd.DataFrame, income: np.ndarray, jumpy: np.ndarray, start: d
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     token = preregister.require("ADV-0")
     entry = next(e for e in advisor_data.entries() if e["yfinance"] == "VWRL.L")
     bars = holdout.research_bars("VWRL.L", "1d", "LSE")

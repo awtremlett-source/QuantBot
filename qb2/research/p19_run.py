@@ -231,7 +231,7 @@ def write_page(run_dir: Path = RUN_DIR, target: Path = RESULTS_PAGE,
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--new-batch", metavar="DEFECT", default=None,
                         help="re-run all 18 from the start, naming the defect fixed")

@@ -225,7 +225,7 @@ def write_page(record: Mapping[str, Any], target: Path = OUT_V2.with_suffix(".md
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     args = list(argv or [])
     drills, out = (DRILLS, OUT) if "--v1" in args else (DRILLS_V2, OUT_V2)
     args = [a for a in args if a != "--v1"]

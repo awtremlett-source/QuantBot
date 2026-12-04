@@ -180,7 +180,7 @@ def run(*, new_run: str | None = None, limit: int | None = None, run_dir: Path =
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--new-run", metavar="DEFECT", default=None)
     parser.add_argument("--max", type=int, default=None, help="run at most N new trials")

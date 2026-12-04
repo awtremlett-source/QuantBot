@@ -228,7 +228,7 @@ def write_page(run_dir: Path | None = None, target: Path | None = None, batch: i
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--new-run", metavar="DEFECT", default=None)
     parser.add_argument("--max", type=int, default=None, help="run at most N new trials")

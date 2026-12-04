@@ -1,0 +1,24 @@
+[cap] clear of the schedule (waited 0 min)
+[cap] capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan tests/wall tests/qb2/test_qt37a_backtest_lock.py tests/qb2/test_lean_lines.py tests/qb2/tes
+........................................................................ [ 17%]
+........................................................................ [ 34%]
+........................................................................ [ 51%]
+.F...................................................................... [ 68%]
+........................................................................ [ 85%]
+...........................................................              [100%]
+================================== FAILURES ===================================
+__________________ test_only_the_doorway_names_the_order_key __________________
+
+    def test_only_the_doorway_names_the_order_key() -> None:
+        """The recorder and everything else keep the read-only key (F2)."""
+>       assert order_key_offenders() == []
+E       AssertionError: assert ['.claude/wor...n/anchors.py'] == []
+E         
+E         Left contains 2 more items, first extra item: '.claude/worktrees/funny-lalande-6402c1/qb2/execution/anchors.py'
+E         Use -v to get more diff
+
+tests\wall\test_broker_readonly.py:213: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/wall/test_broker_readonly.py::test_only_the_doorway_names_the_order_key
+1 failed, 418 passed in 124.05s (0:02:04)
+[cap] finished with exit code 1; peak memory 1.16 GB of 25.35 GB

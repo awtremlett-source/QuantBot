@@ -140,7 +140,7 @@ TITLES = {1: "QT-21 D, re-proved", 2: "QT-22, batch 2's book: the big-fall stop"
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--batch", type=int, choices=sorted(DRILLS), default=1)
     batch = parser.parse_args(argv).batch

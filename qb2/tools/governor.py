@@ -6,7 +6,8 @@ of QuantBot together). This is the polite half, which keeps a run well inside it
 * gate(): before each new worker or unit of heavy work. The WHOLE PC (QuantBot's memory or not)
   at >= 80% -> wait, logged; >= 90% for 60 s -> MemoryStop, a clean stop (results are saved
   atomically, so the run resumes). >= 95% stops at once: past that, 60 s is too long to wait.
-* assert_capped(): the first call of every heavy entry point. Outside the cap it refuses, in
+* assert_capped(): the first call of every heavy entry point; a back-test door passes backtest=True
+  and also needs his GO words (P24, QT-37A). Outside the cap it refuses, in
   plain words (fail closed). Inside, a background watch applies the same stop rule while the
   run works: it interrupts the main thread, which unwinds as on Ctrl+C.
 * run_capped(module): a SCHEDULED entry point (its task starts Python directly) re-runs itself
@@ -29,9 +30,11 @@ import time
 from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
 from typing import Literal, TypeVar
 
-from qb2.tools import capped
+from qb2.tools import backtest_go, capped
 
 J = TypeVar("J")
 R = TypeVar("R")
@@ -110,9 +113,12 @@ def watch(*, read: Callable[[], float] = pc_memory, sleep: Callable[[float], Non
     stop()
 
 
-def assert_capped(*, verify: Callable[[], list[str]] = capped.verify,
-                  start_watch: bool = True) -> None:
-    """Refuse, in plain words, unless this process is inside the operator's cap."""
+def assert_capped(*, verify: Callable[[], list[str]] = capped.verify, start_watch: bool = True,
+                  backtest: bool = False, go_file: Path | None = None, now: datetime | None = None) -> None:
+    """Refuse, in plain words, unless this process is inside the operator's cap. A back-test door
+    (``backtest=True``) first needs his fresh GO words (P24, qb2/tools/backtest_go.py)."""
+    if backtest:
+        backtest_go.require(go_file, now)
     if reasons := verify():
         capped.log("REFUSED (not inside the cap): " + "; ".join(reasons))
         raise NotCapped(

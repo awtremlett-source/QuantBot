@@ -100,7 +100,7 @@ def stops(counts: Mapping[str, Mapping[str, tuple[int, int]]],
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     entries = universe.bot_entries()
     sleeves = {str(e["yfinance"]): str(e["sleeve"]) for e in entries}
     data, skipped = firewall.load("1h", entries=entries)

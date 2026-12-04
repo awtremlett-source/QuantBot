@@ -50,7 +50,7 @@ def renamed(run: dict[str, Any]) -> dict[str, Any]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     token = preregister.require("S-07")
     entry = next(e for e in advisor_data.entries() if e["yfinance"] == "VWRL.L")
     bars = holdout.research_bars("VWRL.L", "1d", "LSE")

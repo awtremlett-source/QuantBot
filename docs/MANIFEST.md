@@ -57,11 +57,11 @@ this logic leaves NVDA or this laptop.
     failsafe.py, failsafe_*.py (S5b), advisor/weather_page.py, stretch.py
   - qb2/tools/ build_universe.py (writes docs/universe/) · first_light.py (charts
     from CLEAN only) · sample_delay.py (measures FACTS row o) · delay_count.py
-    (which samples count; red under 3 a session) · status_push.py (QB2-StatusPush
+    (which samples count; red under 3/session) · status_push.py (QB2-StatusPush
     task: hourly status → orphan branch "status", secret scan first) · record_now.py (hourly top-up
-    vs after-hours catch-up, under a single-writer lock, with a per-name ledger) ·
-    run_recorder.bat (one log per run, kept 30 days) · fingerprint.py · clear_pause.py
-    (his words clear a pause)
+    vs after-hours catch-up; one writer; a per-name ledger) ·
+    run_recorder.bat (a log per run, kept 30 days) · fingerprint.py · clear_pause.py
+    (his words clear a pause) · backtest_go.py (P24, QT-37A)
 - logs/recorder/ one log per recorder run, gitignored, 30 days
 - docs/universe/ the versioned universes + README (start here for what we trade)
 - reports/first_light/ dated charts

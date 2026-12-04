@@ -1,0 +1,20 @@
+[cap] clear of the schedule (waited 0 min)
+[cap] capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt37a_backtest_lock.py tests/qb2/test_qt23r_cap.py tests/qb2/test_lean_lines.py tests/q
+.................................................................F...... [ 43%]
+........................................................................ [ 86%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+______________ test_no_pool_outside_the_governor_and_no_pytest_n ______________
+
+    def test_no_pool_outside_the_governor_and_no_pytest_n() -> None:
+>       assert pool_breaches(ROOT) == []
+E       AssertionError: assert ['.claude/wor...un_pool', ...] == []
+E         
+E         Left contains 16 more items, first extra item: '.claude/worktrees/funny-lalande-6402c1/docs/reports/QT-21_partD_driver.py.txt: a process pool outside governor.run_pool'
+E         Use -v to get more diff
+
+tests\qb2\test_qt23r_cap.py:355: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/qb2/test_qt23r_cap.py::test_no_pool_outside_the_governor_and_no_pytest_n
+1 failed, 166 passed in 115.27s (0:01:55)
+[cap] finished with exit code 1; peak memory 1.74 GB of 25.35 GB

@@ -113,7 +113,7 @@ def load(folder: Path = FOLDER) -> tuple[dict[str, pd.Series], dict[str, dict[st
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    assert_capped()
+    assert_capped(backtest=True)
     for name, row in store().items():
         print(name, {k: v for k, v in row.items() if k != "source"})
     return 0

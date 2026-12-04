@@ -87,7 +87,7 @@ def episodes(found: Mapping[str, Sequence[br.Episode]]) -> list[str]:
 
 def main(argv: Sequence[str] | None = None, *, folder: Path = br.FOLDER,
          target: Path = TARGET) -> int:
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true")
     args = parser.parse_args(argv)

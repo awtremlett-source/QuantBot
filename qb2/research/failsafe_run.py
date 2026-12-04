@@ -98,7 +98,7 @@ def pick(results: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    assert_capped()
+    assert_capped(backtest=True)
     inputs, manifest = failsafe_data.load()
     s5 = s5_paths()
     common = signals(inputs, s5)

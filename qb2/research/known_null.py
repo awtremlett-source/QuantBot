@@ -195,7 +195,7 @@ def colour(runs: Sequence[DrillRun]) -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    assert_capped()                    # QT-23R: never outside the operator's cap
+    assert_capped(backtest=True)       # QT-23R: never outside the operator's cap
     hourly = "--interval" in (args := list(argv or [])) and args[args.index("--interval") + 1] == "1h"
     base, skipped = {}, {}
     for interval in (("1h",) if hourly else ("5m", "1d")):

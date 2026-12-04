@@ -75,6 +75,26 @@ def pytest_sessionstart(session: pytest.Session) -> None:
         governor.assert_capped()
     except governor.NotCapped as why:
         pytest.exit(str(why), returncode=capped.REFUSED)
+    _the_suites_own_backtest_go()
+
+
+# ----------------------------------------- P24: the suite's own back-test GO ---
+#
+# QT-37A: every back-test door (each qb2/research main(), the firewall's load and score) refuses
+# without his words in data/research/BACKTEST_GO.json. The suite calls the firewall on FIXTURE data,
+# so it carries its own GO in a temporary folder; the real file is never read or written here. Tests
+# of the lock point GO_FILE at a missing file themselves (tests/qb2/test_qt37a_backtest_lock.py).
+
+def _the_suites_own_backtest_go() -> None:
+    import json
+    import tempfile
+    from datetime import datetime, timezone
+
+    from qb2.tools import backtest_go
+    go = Path(tempfile.mkdtemp(prefix="qb2-suite-go-")) / "BACKTEST_GO.json"
+    go.write_text(json.dumps({"words": "the test suite runs the firewall on fixture data only",
+                              "said_at": datetime.now(timezone.utc).isoformat()}), encoding="utf-8")
+    backtest_go.GO_FILE = go
 
 
 def pytest_collection_modifyitems(config: pytest.Config,
