@@ -46,14 +46,15 @@ this logic leaves NVDA or this laptop.
     brake_replay.py + brake_report.py · stop_description.py · data/earnings_step.py
     · (QT-17) holdout.py is the ONE door to bars (tests/wall/test_sealed_doors.py) ·
     p15.py (the sender's earnings check inside back-tests) · (QT-18) p15_history.py
-    (back-tests only, test_p15_history_wall.py) · p15_coverage.py · s6_run.py +
+    (back-tests only) · p15_coverage.py · s6_run.py +
     s6_results.py (S6 batch 1) · signals/s6_rules.py · data/data_fingerprint.py ·
     (QT-21) data/cross_bar.py (daily unit-break/filler quarantine) · rank_null.py
     · (QT-26) ingest/refetch.py (re-fetch vs store) · advisor/skips.py · (QT-27/28)
-    model/ + cm_*.py (S6 batch 2, the combined model) · tools/run_window.py · (QT-29)
-    advisor/bot_pot.py (P21: the bot's 30% as if in the index) · `capped
-    --clear-of-schedule -- <runner>` · the holdout opens on his GO words only · (QT-30)
-    advisor/price_check.py · ingest/close_feeds.py, news_record.py
+    model/ + cm_*.py (S6 batch 2) · tools/run_window.py · (QT-29)
+    advisor/bot_pot.py (P21; RETIRED QT-36) · `capped
+    --clear-of-schedule -- <runner>` · (QT-30)
+    advisor/price_check.py · ingest/close_feeds.py, news_record.py · (QT-36) guard/weather.py,
+    failsafe.py, failsafe_*.py (S5b), advisor/weather_page.py, stretch.py
   - qb2/tools/ build_universe.py (writes docs/universe/) · first_light.py (charts
     from CLEAN only) · sample_delay.py (measures FACTS row o) · delay_count.py
     (which samples count; red under 3 a session) · status_push.py (QB2-StatusPush
