@@ -142,3 +142,4 @@ code stay (frozen).
   is printed only at the end, so the second full run below is the one that counts.
 - **Fences:** no Trading 212 call, no order, no CSH2 ledger write, no anchor buy; sender DISARMED; no Windows
   task edited; no holdout opened; N = 62; STOP_NEW_TRADES untouched.
+- **After 21:58: both status pushes finished OK** on the new code (logs/status_push/push.log, logs/cap/cap.log): 20:50:05–20:50:21 exit 0 and 21:50:02–21:50:08 exit 0, each "pushed status/recorder_status.md, status/advisor.md to refs/heads/status".
