@@ -74,6 +74,23 @@ def g5(closes: pd.DataFrame) -> pd.Series:
     return _flag(corr > bar, corr.notna() & bar.notna())
 
 
+def common(inputs: Mapping[str, pd.Series], s5: Mapping[str, pd.Series],
+           core: Sequence[str] = ("^GSPC", "^NDX", "^FTSE"), extra: str = "URTH") -> dict[str, pd.Series]:
+    """The signals every path shares (G2 is each fund's own). A missing input leaves its signal out
+    (missing). G5's set: the core paths on the dates all share, ``extra`` joined on where it exists."""
+    out = {}
+    if "^VIX" in inputs:
+        out["G1"] = g1(inputs["^VIX"])
+    if "RSP" in inputs and "SPY" in inputs:
+        out["G3"] = g3(inputs["RSP"], inputs["SPY"])
+    if "BAMLH0A0HYM2" in inputs:
+        out["G4"] = g4(inputs["BAMLH0A0HYM2"])
+    if all(k in s5 for k in core):
+        frame = pd.concat({k: s5[k] for k in core}, axis=1, sort=True).dropna()
+        out["G5"] = g5(frame.join(s5[extra].rename(extra), how="left") if extra in s5 else frame)
+    return out
+
+
 def _naive(index: pd.Index) -> pd.DatetimeIndex:
     days = pd.DatetimeIndex(index)
     return (days.tz_localize(None) if days.tz is not None else days).normalize().astype("datetime64[ns]")

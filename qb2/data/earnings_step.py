@@ -118,8 +118,9 @@ def _advisor(now: datetime, clean_root: Path | None) -> str:
 def advise(now: datetime, clean_root: Path | None, paths: Any) -> str:
     """The advisor's step, inside the cap. A STOP or a RED (an overdue, unchecked stop included) is
     RAISED, so the recorder's run is NOT CLEAN (record_now makes it a complaint) -- never quiet. The bot
-    pot (P21) is retired (P23, QT-36): no longer run here; its record is frozen (bot_pot.freeze)."""
-    from qb2.advisor import daily
+    pot (P21) is retired (P23, QT-36): its record is frozen (bot_pot.freeze). Then the weather gauge and the
+    stretch line (QT-36 D2-D3), display only, whose own fault is a line here, never a raise."""
+    from qb2.advisor import daily, weather_page
     from qb2.tools import governor
     try:
         governor.assert_capped()
@@ -130,7 +131,7 @@ def advise(now: datetime, clean_root: Path | None, paths: Any) -> str:
         raise RuntimeError(f"ADVISOR STOPPED: {why}") from why
     if loud := [x for x in lines if x.startswith("RED")]:
         raise RuntimeError("advisor: " + "; ".join(loud))
-    return "Advisor: " + " · ".join(lines)
+    return "Advisor: " + " · ".join(lines) + " · " + weather_page.step(now, clean_root, paths)
 
 
 def _digest(now: datetime, line: str, digest_dir: Path | None = None) -> str:

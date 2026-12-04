@@ -112,6 +112,11 @@ def in_pounds(path: pd.Series, gbpusd: pd.Series) -> tuple[pd.Series, int]:
     return out.dropna(), int(out.isna().sum())
 
 
+def paths_in_pounds(raw: Mapping[str, pd.Series]) -> dict[str, pd.Series]:
+    """Every path of :data:`PATHS` in pounds (QT-36: the S5b test and the live weather gauge's G5)."""
+    return {s: raw[s] if c == "GBP" else in_pounds(raw[s], raw[FX])[0] for s, c in PATHS.items() if s in raw}
+
+
 def replay(path: pd.Series, start: str = START) -> list[Episode]:
     """THE brake, day by day; every 10% and 15% episode with its outcome."""
     path = path[path.index >= pd.Timestamp(start)]

@@ -32,11 +32,7 @@ ALARM_SESSIONS, ALARM_FALL = 60, 0.10
 
 def s5_paths() -> dict[str, pd.Series]:
     raw, _ = br.load()
-    out = {}
-    for symbol, currency in br.PATHS.items():
-        path = raw[symbol] if currency == "GBP" else br.in_pounds(raw[symbol], raw[br.FX])[0]
-        out[symbol] = path[path.index <= pd.Timestamp(LAST)]
-    return out
+    return {k: v[v.index <= pd.Timestamp(LAST)] for k, v in br.paths_in_pounds(raw).items()}
 
 
 def vwrl() -> pd.Series:
@@ -47,17 +43,8 @@ def vwrl() -> pd.Series:
 
 
 def signals(inputs: Mapping[str, pd.Series], s5: Mapping[str, pd.Series]) -> dict[str, pd.Series]:
-    """The common signals (G2 is each path's own). A missing input leaves its signal out: missing."""
-    out = {}
-    if "^VIX" in inputs:
-        out["G1"] = weather.g1(inputs["^VIX"])
-    if "RSP" in inputs and "SPY" in inputs:
-        out["G3"] = weather.g3(inputs["RSP"], inputs["SPY"])
-    if "BAMLH0A0HYM2" in inputs:
-        out["G4"] = weather.g4(inputs["BAMLH0A0HYM2"])
-    frame = pd.concat({k: s5[k] for k in JUDGED}, axis=1, sort=True).dropna().join(s5["URTH"].rename("URTH"), how="left")
-    out["G5"] = weather.g5(frame)
-    return out
+    """The common signals (G2 is each path's own): weather.common, the live page's own copy."""
+    return weather.common(inputs, s5, JUDGED, "URTH")
 
 
 def summary(run: fr.Run) -> dict[str, Any]:

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from qb2.advisor import bot_pot, daily, state
+from qb2.advisor import bot_pot, daily, state, weather_page
 from qb2.data import earnings_step
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,12 +55,12 @@ def imports_of(module: str) -> set[str]:
     return found
 
 
-def reachable(starts: tuple[str, ...]) -> set[str]:
+def reachable(starts: tuple[str, ...], stop_at: frozenset[str] = frozenset()) -> set[str]:
     seen: set[str] = set()
     todo = list(starts)
     while todo:
         module = todo.pop()
-        if module not in seen:
+        if module not in seen and module not in stop_at:
             seen.add(module)
             todo += sorted(imports_of(module))
     return seen
@@ -90,6 +90,7 @@ def test_the_advisors_step_no_longer_runs_the_bot_pot(monkeypatch: pytest.Monkey
         raise AssertionError("the retired bot pot was run")
 
     monkeypatch.setattr(bot_pot, "step", refuse)
+    monkeypatch.setattr(weather_page, "step", lambda *a, **k: "Weather: (not read in this test)")
     line = earnings_step.advise(datetime(2026, 12, 4, 10, tzinfo=timezone.utc), None,
                                 state.Paths.default())
     assert line.startswith("Advisor: ") and "Bot pot" not in line
