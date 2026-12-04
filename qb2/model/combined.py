@@ -1,4 +1,4 @@
-"""The combined model's two fixed fits and its walk-forward (QT-27 D1; register commit 6be96dad).
+"""RETIRED 2026-12-04 (P23): The combined model's two fixed fits and its walk-forward (QT-27 D1; register commit 6be96dad).
 
 * CM-L (``ridge``): StandardScaler fit on the training fold only, then Ridge(alpha=1.0).
 * CM-G (``gbt``): HistGradientBoostingRegressor(max_iter=200, learning_rate=0.05,

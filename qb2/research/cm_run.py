@@ -1,4 +1,4 @@
-"""S6 batch 2: the 6 registered combined-model trials, run exactly as registered -- resumable
+"""RETIRED 2026-12-04 (P23): S6 batch 2: the 6 registered combined-model trials, run exactly as registered -- resumable
 (QT-27 F; register commit 6be96dad).
 
 The rules of the run are batch 1's, through s6_run's own helpers (journal, atomic write, code

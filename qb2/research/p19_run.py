@@ -1,4 +1,4 @@
-"""P19's 18 trials, run exactly as registered -- resumable, every run counted (QT-15 B).
+"""RETIRED 2026-12-04 (P23): P19's 18 trials, run exactly as registered -- resumable, every run counted (QT-15 B).
 
 The rules of the run (QT-15 B1), and where each is enforced:
 

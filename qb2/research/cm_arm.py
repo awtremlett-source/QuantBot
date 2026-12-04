@@ -1,4 +1,4 @@
-"""One arm of batch 2: rows built, the model walked forward, the picks scored by the firewall
+"""RETIRED 2026-12-04 (P23): One arm of batch 2: rows built, the model walked forward, the picks scored by the firewall
 (QT-27 D1/F; register commit 6be96dad, CM-*).
 
 ``assemble`` is pure -- bars in, rows out -- so the look-ahead test runs it offline; ``load`` and

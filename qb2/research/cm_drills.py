@@ -1,4 +1,4 @@
-"""The combined model's birth certificate: its known-null drills on the LON arm, on scratch copies
+"""RETIRED 2026-12-04 (P23): The combined model's birth certificate: its known-null drills on the LON arm, on scratch copies
 only (nothing here writes to the store). Honest runs are logged kind=drill (counted 0) by the
 firewall; red-firsts run on deliberately broken code (docs/reports/QT-27_e3_redfirst.py.txt,
 QT-28_d2_redfirst.py.txt) and are logged nowhere.

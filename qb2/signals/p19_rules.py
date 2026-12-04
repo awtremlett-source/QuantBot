@@ -1,4 +1,4 @@
-"""P19's nine rules as strategies, exactly as registered (QT-15 B).
+"""RETIRED 2026-12-04 (P23): P19's nine rules as strategies, exactly as registered (QT-15 B).
 
 docs/research/preregistered.json (commit 21b154b) is the authority; PLAN_V3 P19
 fixed the settings on 2026-10-03. Each rule is long-only, all-in or flat, and its

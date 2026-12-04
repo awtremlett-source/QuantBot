@@ -1,4 +1,4 @@
-"""Batch 2's book: the target the model learns, the trade rule, the strategy the firewall scores
+"""RETIRED 2026-12-04 (P23): Batch 2's book: the target the model learns, the trade rule, the strategy the firewall scores
 and the graded window (QT-27 D1; register commit 6be96dad, CM-*: clarifications 1, 2, 4, 6, 7).
 
 The trade plumbing is batch 1's own, unchanged: ``CMRule`` is s6_rules.Rule with one new

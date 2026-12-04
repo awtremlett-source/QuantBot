@@ -1,4 +1,4 @@
-"""S6 batch 1's results page, rebuilt from the run files on disk (QT-18 B4).
+"""RETIRED 2026-12-04 (P23): S6 batch 1's results page, rebuilt from the run files on disk (QT-18 B4).
 
 One row per trial, in register order. Every figure is the firewall's: NET after 2x
 costs with the survivorship mark-down (compounded), 1x beside it, VWRP 1h over the

@@ -1,4 +1,4 @@
-"""The one place an order could ever be sent from -- and it is DISARMED.
+"""RETIRED 2026-12-04 (P23): The one place an order could ever be sent from -- and it is DISARMED.
 
 Nothing in this file can reach Trading 212. Two independent reasons:
 

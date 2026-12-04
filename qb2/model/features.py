@@ -1,4 +1,4 @@
-"""The combined model's 17 features (QT-27 D1; register commit 6be96dad, CM-*: parameters.features).
+"""RETIRED 2026-12-04 (P23): The combined model's 17 features (QT-27 D1; register commit 6be96dad, CM-*: parameters.features).
 
 Every feature of a (name, session) row is known at the CLOSE of that session's bar 1 -- the
 decision moment. It is computed from the name's own bars up to bar 1, the other names' bar 1 of

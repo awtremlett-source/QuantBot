@@ -1,4 +1,4 @@
-"""S6 batch 1's eight same-day rules, exactly as registered (QT-18 B1; register c89f2fd).
+"""RETIRED 2026-12-04 (P23): S6 batch 1's eight same-day rules, exactly as registered (QT-18 B1; register c89f2fd).
 
 docs/research/preregistered.json is the authority, its clarifications included:
 

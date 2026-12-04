@@ -1,4 +1,4 @@
-"""S6 batch 2's results page, rebuilt from the run files on disk (QT-27 F2).
+"""RETIRED 2026-12-04 (P23): S6 batch 2's results page, rebuilt from the run files on disk (QT-27 F2).
 
 Batch 1's shape (s6_results.table, p19_results.reasons and sleeve_table: one copy each): every
 figure is the firewall's -- NET after 2x costs with the survivorship mark-down, compounded, 1x

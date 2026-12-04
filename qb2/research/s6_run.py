@@ -1,4 +1,4 @@
-"""S6 batch 1: the 24 registered trials, run exactly as registered -- resumable (QT-18 B2-B3).
+"""RETIRED 2026-12-04 (P23): S6 batch 1: the 24 registered trials, run exactly as registered -- resumable (QT-18 B2-B3).
 
 The rules of the run, and where each is enforced:
 

@@ -1,4 +1,4 @@
-"""P19's results, summarised per trial and written as one page (QT-15 B3).
+"""RETIRED 2026-12-04 (P23): P19's results, summarised per trial and written as one page (QT-15 B3).
 
 Every figure is on the compounded basis (stats.compute, QT-15 A1) and the
 benchmark is VWRP over the SAME dates. The headline is what the trial is judged

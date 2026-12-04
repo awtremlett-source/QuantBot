@@ -1,4 +1,4 @@
-"""The bot pot (P21, QT-29): until a bot strategy survives, the bot's 30% follows the index, AS IF.
+"""RETIRED 2026-12-04 (P23): The bot pot (P21, QT-29): until a bot strategy survives, the bot's 30% follows the index, AS IF.
 
 His G3 choice, 2026-10-29: "(c) Follow index (Recommended)" -- QT-28's option (c) (PLAN_V3 P21).
 PAPER ONLY: nothing here can trade (the qb2/advisor wall: no order path); the sender stays DISARMED.
@@ -13,11 +13,14 @@ NOT a trial and NOT a strategy: the trial count is unchanged and S6 stays OPEN.
   holds: back in by ADV-0's re-buy rule (R6) on VWRP's closes, or on ADV-0's next buy.
 * The bot's brake, as built (P12): 10% no new buys and the 10% stop; 15% PAUSED until his words.
 * The record: P9's arithmetic (scorecard) on a notional GBP 3,000, 1x and 2x, reconciled every run.
-Run by earnings_step.advise after the advisor's job; :func:`step` never raises (a fault is a RED line).
+Was run by earnings_step.advise after the advisor's job until QT-36; now only :func:`freeze`, by hand:
+  python -m qb2.advisor.bot_pot --freeze   (writes the frozen page; reads the record, never writes it)
 """
 
 from __future__ import annotations
 
+import argparse
+import sys
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -196,3 +199,33 @@ def step(now: datetime, clean_root: Path | None, advisor: state.Paths) -> str:
         except OSError as also:
             lines.append(f"(its page was not written either: {also})")
     return "Bot pot: " + " · ".join(lines)
+
+
+RETIRED_LINE = "retired 2026-12-04 by his words of 2026-12-03 (P23)"
+
+
+def freeze(advisor: state.Paths) -> Path:
+    """The page block, frozen at the record's last row with the retired line. Reads the record only:
+    its ledger, days, signals and stops stay exactly as they are (QT-36 C1)."""
+    mine = beside(advisor)
+    days = state.rows(mine.log("days"))
+    kept = [d for d in days if not d.get("skipped")]
+    last = (f"record frozen at its last row: {kept[-1]['session']}, £{float(kept[-1]['value_1x']):,.2f} "
+            f"({float(kept[-1]['pct_1x']):+.2f}%) at 1x costs, £{float(kept[-1]['value_2x']):,.2f} at 2x"
+            if kept else "record frozen: no row was ever written")
+    mine.page.parent.mkdir(parents=True, exist_ok=True)
+    mine.page.write_text(page.bot_block(state.arm_date(mine), days, [f"RETIRED: {RETIRED_LINE}", last]),
+                         encoding="utf-8", newline=chr(10))
+    return mine.page
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="The retired bot pot: freeze its page (QT-36 C1).")
+    parser.add_argument("--freeze", action="store_true", required=True)
+    parser.parse_args(argv)
+    print(freeze(state.Paths.default()))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
