@@ -22,6 +22,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from qb2.tools.governor import assert_capped
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FOLDER = REPO_ROOT / "data" / "research" / "failsafe"
 YAHOO = ("^VIX", "RSP", "SPY")
@@ -112,8 +113,6 @@ def load(folder: Path = FOLDER) -> tuple[dict[str, pd.Series], dict[str, dict[st
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    from qb2.tools.governor import assert_capped
-
     assert_capped()
     for name, row in store().items():
         print(name, {k: v for k, v in row.items() if k != "source"})

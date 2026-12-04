@@ -16,7 +16,7 @@ LIVE (armed 2026-10-20)** (S3 close = QT-13 + QT-13b). No pick survived (S6 0/30
 
 ## Rule system (WI-0001 → docs/reports/WI-0001.md)
 Every commit names an open work item: `python -m qb2.tools.work_door add item.json | close ID | list`.
-Baseline tag known-good-2026-11-08. Old app worktrees (.claude/worktrees/) turn 1 wall test red on main.
+Baseline tag known-good-2026-11-08. Old app worktrees (.claude/worktrees/) turn 2 tests red on main.
 
 ## The resource cap (operator's words below: a FENCE)
 Every heavy run: `.venv-qb2/Scripts/python -m qb2.tools.capped -- <cmd>` (CPU 80%, 12 of 16
@@ -25,7 +25,7 @@ Fri 13 Nov 19:09 and 20:21: its memory guard stopped two recorder runs (the PC 9
 
 ## The advisor, live
 - **ADV-0 = hold VWRL**, stop 15% below the highest close (10% unsettled), raise-only; crossed = URGENT-EXIT
-  alert; the as-if record counts it sold at the next open and R6 re-buys. Wed 2 Dec: £6,911.80 at 1x, stop £120.13.
+  alert; the as-if record counts it sold at the next open and R6 re-buys. Thu 3 Dec: £6,948.14 at 1x, stop £120.13; weekly HOLD Fri 4 07:17.
 - **Page extras (QT-36, display only):** logs/advisor/weather.md — weather gauge (Fri 4 Dec: CALM, G5 only) and
   "Stretch target 2.00%/month — actual …" (1.18% Dec, −0.89%/month since 20 Oct). Inputs data/qb2/gauge/, once a UK day.
 - **Bot pot (P21): RETIRED**, page frozen at Tue 1 Dec £2,990.62; data/qb2/bot_pot/ kept.

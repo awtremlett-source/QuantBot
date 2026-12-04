@@ -23,6 +23,7 @@ from qb2.guard import weather
 from qb2.research import brake_replay as br
 from qb2.research import failsafe_data, holdout
 from qb2.research import failsafe_replay as fr
+from qb2.tools.governor import assert_capped
 
 JUDGED, INFO = ("^GSPC", "^NDX", "^FTSE"), ("URTH", "VWRL.L")
 START, LAST = "2004-10-01", "2026-10-09"
@@ -97,8 +98,6 @@ def pick(results: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    from qb2.tools.governor import assert_capped
-
     assert_capped()
     inputs, manifest = failsafe_data.load()
     s5 = s5_paths()

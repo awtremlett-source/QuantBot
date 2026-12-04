@@ -33,6 +33,7 @@ from qb2.data import clean_step, universe
 from qb2.execution.safety import BOT, Blocked
 from qb2.guard import brakes, stops
 from qb2.research import advisor_rules, names
+from qb2.tools.governor import assert_capped
 
 TICKER, MARKET, ISIN, NAME = "VWRP.L", "LSE", "IE00BK5BQT80", "VWRP"
 POT_GBP = 3_000.0                 # 30% of the notional GBP 10,000 account (P21); the advisor's is 7,000
@@ -220,6 +221,7 @@ def freeze(advisor: state.Paths) -> Path:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    assert_capped()
     parser = argparse.ArgumentParser(description="The retired bot pot: freeze its page (QT-36 C1).")
     parser.add_argument("--freeze", action="store_true", required=True)
     parser.parse_args(argv)
