@@ -89,8 +89,8 @@ OPERATOR_WORDS: tuple[str, ...] = (
 )
 
 # P18/P19 agreed 2026-10-03, P20 agreed 2026-10-04, P21 chosen 2026-10-29 (G3, QT-29),
-# P22 accepted 2026-11-08 (QT-30) -- verbatim.
-DECISION_IDS: tuple[str, ...] = tuple(f"P{n}" for n in range(1, 23))
+# P22 accepted 2026-11-08 (QT-30), P23 decided 2026-12-03 (QT-36) -- verbatim.
+DECISION_IDS: tuple[str, ...] = tuple(f"P{n}" for n in range(1, 24))
 STAGE_IDS: tuple[str, ...] = (
     "S0", "S1", "S2a", "S2b", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10",
     "S11", "S12", "S13", "S14", "S15",
@@ -901,3 +901,23 @@ def test_p22_keeps_his_words_and_the_rule() -> None:
     for must in ("Not a trial", "CONFIRMED", "DISAGREE", "UNCONFIRMED", "0.5%", "RAISED only on a CONFIRMED close",
                  "A stop HIT is never suppressed", "append-only journal", "10 minutes after"):
         assert must in block, must
+
+
+# ------------------------------------------- QT-36: the forward path, P23 ---
+
+P23_WORDS = "go with the forward path, auto-sell, remove the bot"
+
+
+def test_p23_keeps_his_words_the_go_live_gate_and_the_display_only_target() -> None:
+    """His words verbatim; N unchanged; real money only on all three conditions; 2% is a display line."""
+    block = " ".join(decision_blocks()["P23"].split())
+    assert P23_WORDS in block and "Thu 3 Dec 01:52 UK" in block
+    for must in ("N stays 62", "S6 CLOSES", "no survivor", "85%", "15%", "as-if", "CSH2", "DISARMED",
+                 "at least 3 months", "PRACTICE account", "his own words", "STRETCH TARGET",
+                 "display line only", "never change sizing"):
+        assert must in block, must
+
+
+def test_s6_is_closed_with_no_survivor() -> None:
+    heading = plan_text().split("### S6", 1)[1].splitlines()[0]
+    assert "CLOSED" in heading and "no survivor" in heading and "N = 62" in heading

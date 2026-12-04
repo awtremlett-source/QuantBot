@@ -612,6 +612,38 @@ raises; unconfirmed does not; a hit on an unconfirmed close still SELLs, flagged
 disagree with one source at or below the stop SELLs; the 0.5% edge on both sides;
 pence against pounds; a missing feed is never CONFIRMED; the journal only appends.
 
+**P23 — The forward path: chart-strategy hunting ends, the bot is removed, the advisor's as-if pot sells by itself (QT-36).**
+The operator's words, verbatim (Thu 3 Dec 01:52 UK): *"go with the forward path, auto-sell, remove the bot"*.
+Recorded on Fri 4 Dec 2026 by QT-36, before any code, as the six decisions the mentor's box set out for
+those words (the box was moved from Thu 3 Dec, when usage was full and nothing ran):
+1. **Forward path.** Hunting for chart/price trading strategies ENDS. **N stays 62** and **S6 CLOSES as
+   "no survivor"**. New ideas will later run FORWARD on paper only (Stage 3), never backtested.
+2. **Structure:** about **85% CORE** (the world index fund, the advisor) and about **15% IDEAS pot** (paper,
+   Stage 3; not built in QT-36).
+3. **Remove the bot:** the same-day bot and the P21 bot pot are retired. The bot pot's record freezes at its
+   last row; its ledger and history files are kept, readable. Bot code leaves every scheduled path and is
+   marked RETIRED; it is deleted only at Stage 2's trim, after tests prove nothing calls it.
+4. **Auto-sell:** when the advisor's safety exit triggers, the **as-if** pot SELLS into the cash fund
+   (**CSH2**) by itself and BUYS BACK by rule, with no waiting for him. As-if/paper only: no Trading 212 order
+   of any kind; the sender stays **DISARMED**. Which exit and buy-back rule is chosen by the pre-registered
+   safety test docs/research/S5b_failsafe_prereg.md (a safety test under S5, not a strategy trial: N
+   unchanged); if no option passes, today's rule stays.
+5. **Go-live gate (real money only after he is SURE), ALL of:** (a) **at least 3 months** of the as-if core
+   and failsafe with no faults; (b) the real Trading 212 stop order has triggered correctly in the **PRACTICE
+   account** (Stage 2); (c) **his own words**. Nothing in the code may arm without all three. The standing
+   rule that real money needs his own words is unchanged.
+6. **2% a month is his STRETCH TARGET**, shown on the weekly page beside the actual result. It is a
+   **display line only**: it must **never change sizing**, risk or any rule.
+
+*The stages of the forward path:* Stage 1 = QT-36 (this decision registered, the failsafe test, the bot
+retired, auto-sell as-if). Stage 2 = the real stop order proven in the practice account, and the retired
+code trimmed. Stage 3 = the ideas pot, forward on paper.
+
+*Enforcer:* tests/plan/test_plan_v3.py (these words, the gate, the display-only target, S6 CLOSED);
+tests/qb2/test_qt36_failsafe.py (the known-answer checks, the auto-sell, a missing signal never exits by
+itself, the 2% line unreadable by sizing or risk code); tests/qb2/test_qt36_bot_retired.py (no scheduled
+path imports retired bot code; the bot pot's record frozen, not deleted).
+
 ---
 
 ## Carried from V2
@@ -739,7 +771,7 @@ later gets to run without them.
 - **Replays (docs/research/brake_replay_2026-10.md):** on ^GSPC, ^NDX, ^FTSE, URTH in pounds, 2004 → 2026, the 10% brake fired in all three windows and the 15% in 2008 and 2020 (and 2022 on three paths; ^FTSE's 2022 fall was 13.3%). False alarms counted per path. Stop behaviour described, not tuned: docs/research/stop_description_2026-10.md.
 - Exit check (QT-16, 2026-10-12, each item on evidence): a stop can never be lowered — every writing path tried, plus a planted ledger line, GREEN · brakes fire on the 2008/2020/2022 replays (10% in all three, 15% in 2008 and 2020) and false alarms counted per path GREEN · age and earnings checks block what they should GREEN · every check red-on-broken (31 mutants; removing any sender call goes RED) GREEN · written GREEN · wired (sender checks 6–9; check_suggestion with its S9 wall; stop exits via the sender; earnings refresh in the after-hours step) GREEN · armed with these starting figures (no brake state saved = no buys; the sender itself stays disarmed until S10) GREEN
 
-### S6 — The bot's signals, one at a time
+### S6 — The bot's signals, one at a time — **CLOSED 2026-12-04: no survivor, N = 62** (P23, QT-36)
 Small patterns, each pre-registered, each through the full firewall alone before
 joining anything, plus the moving buys from P11. A recorded failure is a result.
 - Exit gate: at least one signal passes both gates and survives 2× costs; every attempt appears in the trial log; failures written up rather than discarded.
@@ -758,6 +790,7 @@ joining anything, plus the moving buys from P11. A recorded failure is a result.
 - **QT-34 (2026-11-16): QT-33's paperwork committed; five mornings read; a week of London arrival times; CSH2.L's store split stopped again (the broker's record gives the ratio, not the date).** His words: "Give me something for Monday 16th for 6am" (no GO). QT-33's report, STATE and close, left uncommitted on Fri 13, were re-checked against the logs, completed and committed first (3d9af4b). Fri 13 19:00 and 20:00: the cap's memory guard stopped two recorder runs part-way (the PC 98-99% full from other programs; nothing needed lost). Mon 16 07:00: Friday's closes present at the first fetch (07:10), each pot processed Friday once, P22 VWRL and VWRP CONFIRMED 0.00%, no stop moved; the weekly HOLD was issued Fri 13 10:05. After a weeknight VWRL's and VWRP's closes came at ~10:05 every time (Wed-Fri), never by 09:05; PROPOSE: WAITING, not RED, before 10:00 (his words). CSH2.L: Trading 212's bookings give 1:250 but are dated Tue 27 Oct while Yahoo's unit changes Mon 26 Oct, and lifting the quarantine is his; nothing built (DECISION REQUESTED). No code changed; no order; not a trial; N stays 62. **S9 stays OPEN.** docs/reports/QT-34.md.
 - **QT-35 (2026-11-17): the evening "Daily store" false RED fixed; news-trial groundwork (S9 note 2026-11-17).** His words: "Give me something for today" (no GO). daily_step.py judges the line strictly only after a real new-day top-up (did = fresh_day), so short-name retries no longer turn it RED 17:00-20:00; a missing VWRL/VWRP close stays BEHIND, RED and held (tests/qb2/test_qt35_evening_store.py, red first). One stored 8-K acceptance time matched its EDGAR index page (UTC); data/ref/sec_cik.json holds the 98 US share lines with their SEC ids; docs/research/news_trial_prereg_DRAFT.md awaits his GO. No order; not a trial; N stays 62. **S9 stays OPEN.** docs/reports/QT-35.md.
 - **Fixed under the STANDING GO, 2026-10-12 (starting figures):** 1h bars sealed from 2026-07-13 (the last 13 weeks to 2026-10-09) for ever; a 1h fill = the open of the first bar starting at or after the deciding bar's close + the market's delay (two bars later); a bar held only if it ends by the P4 cut-off (1h: sold at the open of US 15:30 / London 16:00; half days by the exchange calendar); 1h walk-forward 63 / 21 sessions; 1h FX = the open of the latest FX hour started by the moment, 3 h tolerance; an intraday benchmark = VWRP's closes at the same bar size; brakes (P12) are a live layer, not applied inside back-tests — maximum drawdown is reported instead.
+- **QT-36 (2026-12-04): S6 CLOSED, no survivor (P23).** His words, verbatim (Thu 3 Dec 01:52 UK): *"go with the forward path, auto-sell, remove the bot"*. Every attempt is in the trial log: S6 0/30 (batch 1 24, batch 2 6), with S9's 0/12 and P19's 0/18, **N = 62**. Hunting for chart/price strategies ends; new ideas run forward on paper only (Stage 3), never backtested. S7 and S8 (the bot's model and evolution) are not pursued while P23 stands.
 
 ### S7 — The bot's combined model
 The surviving signals combined into one calibrated probability, with sizing (D2)
