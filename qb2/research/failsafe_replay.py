@@ -66,14 +66,17 @@ def days_for(close: pd.Series, option: str, signals: Mapping[str, pd.Series],
 
 
 def run_option(close: pd.Series, option: str, *, stress: float, signals: Mapping[str, pd.Series],
-               vix: pd.Series | None, cash_rate: pd.Series | None) -> Run:
+               vix: pd.Series | None, cash_rate: pd.Series | None, start: str | None = None) -> Run:
     """One option on one path. ``signals`` are the gauge's inputs on their own dates (G2 defaults to the
-    path itself); ``cash_rate`` is the Bank Rate in annual %, or None for 0%."""
+    path itself); ``cash_rate`` is the Bank Rate in annual %, or None for 0%. The averages use the whole
+    path; the pot starts on the first session on or after ``start`` (default: the first)."""
     if option not in OPTIONS:
         raise ValueError(f"no option {option!r}: three options, no others")
     close = close.dropna().astype(float)
-    sessions = pd.DatetimeIndex(close.index)
     days, label = days_for(close, option, signals, vix)
+    first_k = 0 if start is None else int((close.index < pd.Timestamp(start)).sum())
+    days, label, close = days[first_k:], label.iloc[first_k:], close.iloc[first_k:]
+    sessions = pd.DatetimeIndex(close.index)
     rate = (pd.Series(0.0, index=sessions) if cash_rate is None
             else cash_rate.sort_index().reindex(sessions, method="ffill").fillna(0.0))
     rules = failsafe.OPT_B if option == "B" else failsafe.OPT_C
@@ -119,6 +122,8 @@ def passes(*, fall: float, cagr: float, fall_a: float, cagr_a: float) -> bool:
 def window(values: pd.Series, first: pd.Timestamp, last: pd.Timestamp) -> tuple[float, float]:
     """The pot's return over a window and its worst fall inside it."""
     inside = values[(values.index >= first) & (values.index <= last)]
+    if inside.empty:                                  # the path does not reach the window: no figure
+        return float("nan"), float("nan")
     before = values[values.index < first]
     start = float(before.iloc[-1]) if len(before) else float(inside.iloc[0])
     return float(inside.iloc[-1] / start - 1.0), worst_fall(pd.concat([pd.Series([start]), inside]))

@@ -139,3 +139,21 @@ def test_the_pass_rule() -> None:
     assert fr.passes(fall=-0.20, cagr=0.06, fall_a=-0.30, cagr_a=0.065)       # 20 <= 2/3 x 30, 0.5pp
     assert not fr.passes(fall=-0.21, cagr=0.06, fall_a=-0.30, cagr_a=0.065)   # not a third smaller
     assert not fr.passes(fall=-0.10, cagr=0.054, fall_a=-0.30, cagr_a=0.065)  # 1.1pp a year dearer
+
+
+def test_the_pick_needs_two_of_three_paths_and_prefers_b() -> None:
+    from qb2.research import failsafe_run as run_
+
+    def paths(b: tuple[bool, ...], c: tuple[bool, ...]) -> dict[str, dict[str, dict[str, bool]]]:
+        return {p: {"passes": {"B": x, "C": y}} for p, x, y in zip(run_.JUDGED, b, c, strict=True)}
+
+    assert run_.pick(paths((True, True, False), (True, True, True)))["picked"] == "B"
+    assert run_.pick(paths((True, False, False), (True, True, False)))["picked"] == "C"
+    assert run_.pick(paths((True, False, False), (False, False, True)))["picked"].startswith("none")
+
+
+def test_fred_dots_read_missing_not_zero() -> None:
+    from qb2.research import failsafe_data
+
+    got = failsafe_data.parse_fred("observation_date,BAMLH0A0HYM2\n2024-01-02,3.5\n2024-01-03,.\n2024-01-04,3.6\n")
+    assert list(got) == [3.5, 3.6]
