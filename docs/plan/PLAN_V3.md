@@ -666,6 +666,35 @@ removal part right now."*
 refuses without the GO, red first; nothing else asks for it; nothing writes the file; the forward work never
 reaches a locked door).
 
+
+**P25 — The switch-off: the paper money comes out, and stays out until his own words (QT-37).**
+The operator's words, verbatim (Fri 4 Dec 2026, UK): 23:31 *"That being said, if the checker goes offline, its
+best if we take out the paper trades we put in."* · 23:32 *"well yes? just for that we are turning everything
+off for the moment of change, lets take our paper money out."* · 23:34 *"B."* (= switch everything off
+completely, not keep recording) · 23:37 *"At the moment, No tests or checks need to be conducted untill we
+actually have something to test on them."* · 19:51 *"it keeps opening console line everytime. any way to get
+it to stop?"*
+1. **The paper money comes out.** ADV-0's whole as-if advisor pot is recorded as SOLD at Fri 4 Dec's close
+   (the store's CONFIRMED close; 1x and 2x costs), into cash at 0% (CSH2's rate is not known; P23's CSH2
+   cash is not modelled). Paper only: no Trading 212 order, no anchor ledger write.
+2. **Everything is switched off for the change** — done by his own hand, Mon 7 Dec 07:29 UK: QB2-Recorder,
+   QB2-StatusPush, QuantBot-Daily and QuantBot-Monthly DISABLED in Task Scheduler. No code enables, deletes
+   or changes a scheduled task.
+3. **Nothing buys back until his own words.** A HOLD-CASH flag (data/qb2/advisor/hold_cash.jsonl): while it is
+   set, every as-if BUY is refused at the one door (engine.issue), R6 and the weekly review included. Only
+   `python -m qb2.tools.clear_pause --hold-cash --words "..."` clears it, with his words recorded verbatim.
+4. **The dead-man switch** (agreed Fri 4 Dec 23:31–23:32): one whole weekday 07:00–20:00 UK with no successful
+   recorder run (weekends and UK/US market holidays excluded) = an as-if exit to cash at the next CONFIRMED
+   close, reason "dead-man: missed <date>"; buy-back by the normal rule (R6) unless HOLD-CASH is set. **Built
+   now, disarmed; armed only at switch-on** (`python -m qb2.tools.switch_on`, dry run by default;
+   docs/runbooks/SWITCH_ON.md). Switching on re-enables the two QB2 tasks only; v1 stays off.
+5. **P24 stands:** no tests or checks run until there is a candidate to test them on. The console windows are
+   fixed in code (CREATE_NO_WINDOW on every scheduled launch); the live proof waits for switch-on.
+
+*Enforcer:* tests/plan/test_plan_v3.py (these words); tests/qb2/test_qt37_switch_off.py (the sale at a close,
+HOLD-CASH set → R6 cannot fire, cleared → R6 works; the dead-man: missed weekday → exit, weekend, holiday and
+disarmed → none; switch_on's dry run changes nothing; every scheduled launch carries the no-window flag).
+
 ---
 
 ## Carried from V2

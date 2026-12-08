@@ -1,0 +1,44 @@
+[cap] capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/plan/test_plan_v3.py -k p25 or every_decision or decisions
+F........................FF                                              [100%]
+================================== FAILURES ===================================
+_______________________ test_every_decision_is_present ________________________
+
+    def test_every_decision_is_present() -> None:
+        blocks = decision_blocks()
+        missing = [p for p in DECISION_IDS if p not in blocks]
+>       assert missing == [], f"the plan is missing decisions: {missing}"
+E       AssertionError: the plan is missing decisions: ['P25']
+E       assert ['P25'] == []
+E         
+E         Left contains one more item: 'P25'
+E         Use -v to get more diff
+
+tests\plan\test_plan_v3.py:187: AssertionError
+_____________ test_every_decision_names_a_non_empty_enforcer[P25] _____________
+
+decision = 'P25'
+
+    @pytest.mark.parametrize("decision", DECISION_IDS)
+    def test_every_decision_names_a_non_empty_enforcer(decision: str) -> None:
+        """A rule with nothing to enforce it is a wish."""
+        block = decision_blocks().get(decision, "")
+>       assert block, f"{decision} has no block"
+E       AssertionError: P25 has no block
+E       assert ''
+
+tests\plan\test_plan_v3.py:196: AssertionError
+_______________ test_p25_records_his_switch_off_words_verbatim ________________
+
+    def test_p25_records_his_switch_off_words_verbatim() -> None:
+        """His words verbatim; the money out; off by his hand; no buy-back without his words; the dead-man."""
+>       block = " ".join(decision_blocks()["P25"].split())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'P25'
+
+tests\plan\test_plan_v3.py:952: KeyError
+=========================== short test summary info ===========================
+FAILED tests/plan/test_plan_v3.py::test_every_decision_is_present - Assertion...
+FAILED tests/plan/test_plan_v3.py::test_every_decision_names_a_non_empty_enforcer[P25]
+FAILED tests/plan/test_plan_v3.py::test_p25_records_his_switch_off_words_verbatim
+3 failed, 24 passed, 114 deselected in 0.73s
+[cap] finished with exit code 1; peak memory 0.04 GB of 25.35 GB

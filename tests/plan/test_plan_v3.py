@@ -89,8 +89,9 @@ OPERATOR_WORDS: tuple[str, ...] = (
 )
 
 # P18/P19 agreed 2026-10-03, P20 agreed 2026-10-04, P21 chosen 2026-10-29 (G3, QT-29),
-# P22 accepted 2026-11-08 (QT-30), P23 decided 2026-12-03 (QT-36), P24 2026-12-04 (QT-37A) -- verbatim.
-DECISION_IDS: tuple[str, ...] = tuple(f"P{n}" for n in range(1, 25))
+# P22 accepted 2026-11-08 (QT-30), P23 decided 2026-12-03 (QT-36), P24 2026-12-04 (QT-37A),
+# P25 2026-12-04 (QT-37) -- verbatim.
+DECISION_IDS: tuple[str, ...] = tuple(f"P{n}" for n in range(1, 26))
 STAGE_IDS: tuple[str, ...] = (
     "S0", "S1", "S2a", "S2b", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10",
     "S11", "S12", "S13", "S14", "S15",
@@ -934,6 +935,26 @@ def test_p24_ends_back_testing_in_his_words_and_keeps_the_live_rule() -> None:
                  "within 24 hours", "tests/qb2/test_qt37a_backtest_lock.py"):
         assert must in block, must
 
+
+
+# ------------------------------------------- QT-37: the switch-off, P25 ---
+
+P25_WORDS = ("That being said, if the checker goes offline, its best if we take out the paper trades we put in.",
+             "well yes? just for that we are turning everything off for the moment of change, lets take our "
+             "paper money out.",
+             "B.",
+             "At the moment, No tests or checks need to be conducted untill we actually have something to test "
+             "on them.")
+
+
+def test_p25_records_his_switch_off_words_verbatim() -> None:
+    """His words verbatim; the money out; off by his hand; no buy-back without his words; the dead-man."""
+    block = " ".join(decision_blocks()["P25"].split())
+    assert all(" ".join(words.split()) in block for words in P25_WORDS) and "Fri 4 Dec 2026" in block
+    for must in ("paper money comes out", "Mon 7 Dec 07:29", "by his own hand", "HOLD-CASH",
+                 "his own words", "dead-man", "07:00–20:00", "armed only at switch-on", "P24 stands",
+                 "tests/qb2/test_qt37_switch_off.py"):
+        assert must in block, must
 
 def test_s6_is_closed_with_no_survivor() -> None:
     heading = plan_text().split("### S6", 1)[1].splitlines()[0]
