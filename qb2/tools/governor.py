@@ -34,7 +34,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal, TypeVar
 
-from qb2.tools import backtest_go, capped
+from qb2.tools import backtest_go, capped, quiet
 
 J = TypeVar("J")
 R = TypeVar("R")
@@ -132,7 +132,7 @@ def assert_capped(*, verify: Callable[[], list[str]] = capped.verify, start_watc
 
 def run_capped(module: str, argv: Sequence[str] | None = None, *,
                verify: Callable[[], list[str]] = capped.verify,
-               run: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run) -> int | None:
+               run: Callable[..., subprocess.CompletedProcess[str]] = quiet.run) -> int | None:
     """Inside the cap: None, carry on. Outside: the same module again, through the launcher; its
     exit code back. Started by the launcher yet still not inside: refused, never a loop."""
     if not (reasons := verify()):

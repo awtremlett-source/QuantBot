@@ -19,6 +19,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
+from qb2.tools import quiet
 from qb2.tools import work_items as wi
 
 ID_NAMED = re.compile(r"\b[A-Z]{2,}-\d+[A-Za-z]?\b")
@@ -126,7 +127,7 @@ def commit_refusals(landing: Landing, world: wi.World) -> list[str]:
 
 def _run(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", *args], cwd=wi.REPO_ROOT, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace", **quiet.no_window())
 
 
 def _git(*args: str) -> str:

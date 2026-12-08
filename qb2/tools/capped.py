@@ -35,6 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from qb2.tools import job_object as jo
+from qb2.tools import quiet
 from qb2.tools.job_object import CPU_SHARE, MEM_SHARE, CapError
 
 JOB_NAME = "Local\\QuantBot-cap"
@@ -101,7 +102,8 @@ def launch(command: Sequence[str], *, mem_share: float = MEM_SHARE, cpu_share: f
         try:
             child = subprocess.Popen([shutil.which(command[0]) or command[0], *command[1:]],
                                      env={**os.environ, ENV: name},
-                                     creationflags=CREATE_SUSPENDED | jo.BELOW_NORMAL)
+                                     creationflags=CREATE_SUSPENDED | jo.BELOW_NORMAL
+                                     | quiet.no_window().get("creationflags", 0), **quiet.streams())
         except OSError as why:
             raise CapError(f"the command could not be started ({why})") from why
         handle = win32api.OpenProcess(PROCESS_PLACE, False, child.pid)

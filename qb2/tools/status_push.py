@@ -35,7 +35,7 @@ from zoneinfo import ZoneInfo
 
 from qb2.data import clean_step, daily_step, earnings_step
 from qb2.ingest import t212_fresh, xcheck_shadow
-from qb2.tools import delay_count, governor, run_times, sample_delay
+from qb2.tools import delay_count, governor, quiet, run_times, sample_delay
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO_ROOT / "logs" / "status_push"
@@ -184,7 +184,7 @@ def _run_git(args: list[str], *, cwd: Path, stdin: str | None = None) -> str:
     # Bytes, not text: text mode on Windows writes each newline as CR LF,
     # which put a carriage return inside every tree entry's name (seen in test).
     done = subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True,
-                          timeout=120, input=None if stdin is None else stdin.encode())
+                          timeout=120, input=None if stdin is None else stdin.encode(), **quiet.no_window())
     return done.stdout.decode("utf-8", errors="replace").strip()
 
 

@@ -1,0 +1,61 @@
+== RED 1: the test before qb2/tools/quiet.py exists (2026-12-08T08:16:28Z)
+tests\qb2\test_qt37_quiet.py:17: in <module>
+    from qb2.tools import quiet
+E   ImportError: cannot import name 'quiet' from 'qb2.tools' (C:\Users\mtrem\TRADING\qb2\tools\__init__.py)
+=========================== short test summary info ===========================
+ERROR tests/qb2/test_qt37_quiet.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.55s
+[cap] finished with exit code 2; peak memory 0.55 GB of 25.35 GB
+
+== RED 2: the helper exists, no launch site uses it yet (2026-12-08T08:16:33Z)
+E       AssertionError: assert {'qb2/researc...door.py:_run'} == set()
+E         
+E         Extra items in the left set:
+E         'qb2/research/preregister.py:_git'
+E         'qb2/tools/status_push.py:_run_git'
+E         'qb2/tools/governor.py:run_capped'
+E         'qb2/tools/capped.py:launch'
+E         'qb2/tools/work_door.py:_run'
+E         Use -v to get more diff
+FAILED tests/qb2/test_qt37_quiet.py::test_every_scheduled_launch_carries_the_no_window_helper
+1 failed, 3 passed in 1.50s
+[cap] finished with exit code 1; peak memory 0.57 GB of 25.35 GB
+
+== MUTANTS after the fix (each restored at once) (2026-12-08T08:16:54Z)
+[cap] capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python C:/Users/mtrem/AppData/Local/Temp/claude/s/207112295982/scratchpad/mutD.py
+
+== M1 status_push's git loses the helper
+E       AssertionError: assert {'qb2/tools/s....py:_run_git'} == set()
+E         
+E         Extra items in the left set:
+E         'qb2/tools/status_push.py:_run_git'
+E         Use -v to get more diff
+FAILED tests/qb2/test_qt37_quiet.py::test_every_scheduled_launch_carries_the_no_window_helper
+1 failed, 3 passed in 1.89s
+
+== M2 quiet.run stops passing the streams through
+E       assert (3 == 3 and 'child out' in '')
+E        +  where 3 = CompletedProcess(args=['C:\\Users\\mtrem\\TRADING\\.venv-qb2\\Scripts\\python.EXE', '-c', "import sys; print('child out'); print('child err', file=sys.stderr); sys.exit(3)"], returncode=3).returncode
+E        +  and   '' = CaptureResult(out='', err='').out
+FAILED tests/qb2/test_qt37_quiet.py::test_a_quiet_child_keeps_its_output_and_its_exit_code
+1 failed, 3 passed in 1.31s
+
+== M3 no_window gives nothing on Windows
+E       AssertionError: assert {} == {'creationflags': 134217728}
+E         
+E         Right contains 1 more item:
+E         {'creationflags': 134217728}
+E         Use -v to get more diff
+FAILED tests/qb2/test_qt37_quiet.py::test_the_helper_is_the_no_window_flag_on_windows_and_nothing_elsewhere
+1 failed, 3 passed in 1.33s
+
+== M4 governor's relaunch defaults back to subprocess.run
+E       AssertionError: assert {'qb2/tools/g...y:run_capped'} == set()
+E         
+E         Extra items in the left set:
+E         'qb2/tools/governor.py:run_capped'
+E         Use -v to get more diff
+FAILED tests/qb2/test_qt37_quiet.py::test_every_scheduled_launch_carries_the_no_window_helper
+1 failed, 3 passed in 1.36s
+[cap] finished with exit code 0; peak memory 0.59 GB of 25.35 GB

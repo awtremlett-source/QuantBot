@@ -25,6 +25,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from qb2.tools import quiet
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTER_REL = "docs/research/preregistered.json"
 FIELDS = ("id", "kind", "rule", "bar_size", "universe", "exit_rule", "parameters",
@@ -90,7 +92,7 @@ def parse(text: str) -> dict[str, dict[str, Any]]:
 
 def _git(root: Path, args: list[str]) -> str:
     done = subprocess.run(["git", "-C", str(root), *args], capture_output=True,
-                          text=True, encoding="utf-8", check=False)
+                          text=True, encoding="utf-8", check=False, **quiet.no_window())
     if done.returncode != 0:
         raise NotRegistered(f"git {' '.join(args[:2])} failed: {done.stderr.strip()[:120]}")
     return done.stdout
