@@ -1,0 +1,24 @@
+[cap] capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt37_switch_on.py
+=================================== ERRORS ====================================
+______________ ERROR collecting tests/qb2/test_qt37_switch_on.py ______________
+ImportError while importing test module 'C:\Users\mtrem\TRADING\tests\qb2\test_qt37_switch_on.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\qb2\test_qt37_switch_on.py:13: in <module>
+    from qb2.tools import clock, switch_on
+E   ImportError: cannot import name 'switch_on' from 'qb2.tools' (C:\Users\mtrem\TRADING\qb2\tools\__init__.py)
+=========================== short test summary info ===========================
+ERROR tests/qb2/test_qt37_switch_on.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.78s
+[cap] finished with exit code 2; peak memory 0.56 GB of 25.35 GB
+== mutant: the dry run falls through to apply
+E       AssertionError: assert (0 == 0 and ['QB2-Recorde...2-StatusPush'] == []
+E         
+E         Left contains 2 more items, first extra item: 'QB2-Recorder'
+E         Use -v to get more diff)
+FAILED tests/qb2/test_qt37_switch_on.py::test_the_dry_run_changes_nothing - A...
+1 failed, 3 deselected in 0.84s
