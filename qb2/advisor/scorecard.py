@@ -1,7 +1,9 @@
 """P9's scorecard for ADV-0: every suggestion as if it had been followed (QT-23 C).
 
 * AS IF FOLLOWED: an allowed BUY or SELL fills at the open of the first London session that
-  opens after it was issued (:func:`fill_session`); a refused one is not followed.
+  opens after it was issued (:func:`fill_session`); a refused one is not followed. An EXIT row
+  (``close_of``: P25's switch-off, the dead-man; cash.py) sells at THAT session's close instead:
+  held through it, then cash at 0% -- the next session's gap and payout are not earned.
 * VALUE: simulate.run -- the one trade arithmetic -- on VWRL's final bars from the arm date:
   costs.py on every fill (a London ETF in GBP: spread and slippage, no stamp duty, no FX), 1x
   with 2x beside; dividends (P3) as in every back-test here (advisor_rules.income: OK payouts /
@@ -38,6 +40,7 @@ class Fill:
     session: date                       # the London session whose OPEN it filled at
     side: str                           # BUY or SELL
     issued: str                         # the suggestion's issue time (UTC, ISO)
+    at_close: bool = False              # an exit at the session's CLOSE (cash.py), not its open
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +84,10 @@ def as_if(suggestions: Sequence[Mapping[str, object]], sessions: Sequence[date],
             continue
         if (side == BUY) == bool(out and out[-1].side == BUY):
             continue                    # a BUY while held, or a SELL while out, follows nothing
+        if row.get("close_of"):         # an exit at a close: once that session is in the record
+            if (on := date.fromisoformat(str(row["close_of"]))) in sessions:
+                out.append(Fill(on, side, str(row["at"]), at_close=True))
+            continue
         when = fill_session(datetime.fromisoformat(str(row["at"])), sessions, opens_at)
         if when is not None:
             out.append(Fill(when, side, str(row["at"])))
@@ -88,10 +95,11 @@ def as_if(suggestions: Sequence[Mapping[str, object]], sessions: Sequence[date],
 
 
 def held_path(sessions: Sequence[date], book: Sequence[Fill]) -> np.ndarray:
-    """1.0 for each session held through its CLOSE: bought at or before its open, not sold."""
+    """1.0 for each session held through its CLOSE: bought at or before its open, not sold (a
+    sale at a session's close still holds through that close)."""
     held, on, k = np.zeros(len(sessions)), False, 0
     for i, day in enumerate(sessions):
-        while k < len(book) and book[k].session <= day:
+        while k < len(book) and (book[k].session < day or (book[k].session == day and not book[k].at_close)):
             on = book[k].side == BUY
             k += 1
         held[i] = 1.0 if on else 0.0
@@ -103,7 +111,11 @@ def day(bars: pd.DataFrame, sessions: Sequence[date], book: Sequence[Fill], inco
     """Session k's as-if value, 1x and 2x: the one arithmetic on the record cut at k, so it is
     marked as if sold at THAT close (simulate.run sells a position still open at its end)."""
     held = held_path(sessions[:k + 1], book)
-    opens, closes = bars["open"].to_numpy(dtype=float), bars["close"].to_numpy(dtype=float)
+    opens, closes = bars["open"].to_numpy(dtype=float).copy(), bars["close"].to_numpy(dtype=float)
+    income = np.asarray(income, dtype=float).copy()
+    for f in (f for f in book if f.at_close and f.session in sessions[:k]):   # sold at that close:
+        i = list(sessions).index(f.session) + 1                                 # the next bar's fill
+        opens[i], income[i] = closes[i - 1], 0.0                                # price is that close
     value = {s: pot * float(np.prod(1.0 + simulate.run(
         opens[:k + 1], closes[:k + 1], held, simulate.leg_fractions(instrument, s), 0.0,
         income[:k + 1]).net)) for s in STRESSES}

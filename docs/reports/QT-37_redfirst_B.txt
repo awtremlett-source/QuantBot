@@ -1,0 +1,67 @@
+[cap] capped (Local\QuantBot-cap): CPU <= 80% of the machine on <= 12 of 16 processors, memory <= 80% of RAM (25.3 GB), below-normal priority: .venv-qb2/Scripts/python -m pytest -q -p no:cacheprovider tests/qb2/test_qt37_switch_off.py
+
+=================================== ERRORS ====================================
+_____________ ERROR collecting tests/qb2/test_qt37_switch_off.py ______________
+ImportError while importing test module 'C:\Users\mtrem\TRADING\tests\qb2\test_qt37_switch_off.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\qb2\test_qt37_switch_off.py:18: in <module>
+    from qb2.advisor import cash, daily, deadman, engine, scorecard, state
+E   ImportError: cannot import name 'cash' from 'qb2.advisor' (C:\Users\mtrem\TRADING\qb2\advisor\__init__.py)
+=========================== short test summary info ===========================
+ERROR tests/qb2/test_qt37_switch_off.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.97s
+[cap] finished with exit code 2; peak memory 0.56 GB of 25.35 GB
+
+== M1 HOLD-CASH door removed (qb2/advisor/engine.py) rc=1
+E       AssertionError: assert ([{'action': 'BUY', 'allowed': True, 'at': '2025-03-11T19:00:00+00:00', 'close': 104.6, ...}] and not True)
+E        +  where True = any(<generator object test_hold_cash_stops_r6_and_clearing_restores_it.<locals>.<genexpr> at 0x0000021F70DCA5A0>)
+E       AssertionError: assert (not False and False)
+E        +  where False = <built-in method startswith of str object at 0x0000021F70E2C8F0>('HOLD-CASH')
+E        +    where <built-in method startswith of str object at 0x0000021F70E2C8F0> = 'no brake state saved for the advisor pot -- no buys until it is measured (a missing brake is not an off brake)'.startswith
+E       AssertionError: assert ([{'action': 'BUY', 'allowed': True, 'at': '2025-03-12T19:00:00+00:00', 'close': 104.6, ...}] and not True)
+E        +  where True = any(<generator object test_hold_cash_means_no_buy_back_after_a_dead_man_exit.<locals>.<genexpr> at 0x0000021F70DCA5A0>)
+FAILED tests/qb2/test_qt37_switch_off.py::test_hold_cash_stops_r6_and_clearing_restores_it
+== M2 the close exit earns the next gap (qb2/advisor/scorecard.py) rc=1
+E           assert {1.0: 7055.86....748280000002} == approx({1.0: ...56 ± 1.0e-09})
+E             
+E             comparison failed. Mismatched elements: 2 / 2:
+E             Max absolute difference: 69.86007000000063
+E             Max relative difference: 0.00980392156862754
+E             Index | Obtained          | Expected            
+E             1.0   | 7055.867069999999 | 7125.72714 ± 1.0e-09
+E             2.0   | 7041.748280000002 | 7111.46856 ± 1.0e-09
+== M3 disarmed ignored (qb2/advisor/deadman.py) rc=1
+E       AssertionError: assert (not True)
+E        +  where True = is_file()
+E        +    where is_file = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-493/test_disarmed_nothing_happens0/advisor/exits.jsonl').is_file
+E        +      where WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-493/test_disarmed_nothing_happens0/advisor/exits.jsonl') = <function exits at 0x00000210A1497D80>(Paths(root=WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-493/test_disarmed_nothing_happens0/ad...=WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-493/test_disarmed_nothing_happens0/advisor.md')))
+E        +        where <function exits at 0x00000210A1497D80> = cash.exits
+FAILED tests/qb2/test_qt37_switch_off.py::test_disarmed_nothing_happens - Ass...
+1 failed, 12 deselected in 5.41s
+== M4 US holidays ignored (qb2/advisor/deadman.py) rc=1
+E       assert not True
+E        +  where True = <function working_day at 0x000001300F858860>(datetime.date(2025, 1, 20))
+E        +    where <function working_day at 0x000001300F858860> = deadman.working_day
+E        +    and   datetime.date(2025, 1, 20) = date(2025, 1, 20)
+FAILED tests/qb2/test_qt37_switch_off.py::test_uk_and_us_market_holidays_are_never_missed
+1 failed, 12 deselected in 1.36s
+== M5 a failed run counts (qb2/advisor/deadman.py) rc=1
+E       AssertionError: assert ['2025-03-12'] == ['2025-03-07']
+E         
+E         At index 0 diff: '2025-03-12' != '2025-03-07'
+E         Use -v to get more diff
+FAILED tests/qb2/test_qt37_switch_off.py::test_a_failed_or_unfinished_run_is_no_run
+1 failed, 12 deselected in 5.82s
+== M6 weekends counted (qb2/advisor/deadman.py) rc=1
+E       AssertionError: assert not True
+E        +  where True = is_file()
+E        +    where is_file = WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-495/test_the_weekend_is_never_miss0/advisor/exits.jsonl').is_file
+E        +      where WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-495/test_the_weekend_is_never_miss0/advisor/exits.jsonl') = <function exits at 0x0000022A3BBC7D80>(Paths(root=WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-495/test_the_weekend_is_never_miss0/a...WindowsPath('C:/Users/mtrem/AppData/Local/Temp/pytest-of-mtrem/pytest-495/test_the_weekend_is_never_miss0/advisor.md')))
+E        +        where <function exits at 0x0000022A3BBC7D80> = cash.exits
+FAILED tests/qb2/test_qt37_switch_off.py::test_the_weekend_is_never_missed - ...
+1 failed, 12 deselected in 5.16s

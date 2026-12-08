@@ -9,6 +9,7 @@ picks, not a whole-market fund, by the GO of 2026-10-19).
   suggest (re-entry only by the 10% re-buy: daily.py).
 * :func:`issue` is the ONLY writer of suggestions.jsonl, and it runs every suggestion through
   guard.suggestion.check_suggestion first. A refused one is written with why, and not followed.
+  While HOLD-CASH is set (P25, cash.py) every BUY is refused here -- R6 and the weekly review alike.
 * Every suggestion carries a reason a beginner can read, and its stop level.
 Nothing here can trade: qb2/advisor imports no order path (wall: tests/qb2/test_qt23_advisor.py).
 """
@@ -19,7 +20,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from typing import Any
 
-from qb2.advisor import state
+from qb2.advisor import cash, state
 from qb2.advisor.scorecard import BUY, POT_GBP, SELL
 from qb2.execution.safety import ADVISOR
 from qb2.guard import age, brakes, pots, suggestion
@@ -54,10 +55,12 @@ def issue(paths: state.Paths, ctx: Context, *, action: str, kind: str, reason: s
                               held=held if held is not None else ctx.held)
     checked = suggestion.check_suggestion(s, brake=ctx.brake, pot=pot_view(ctx.value_gbp),
                                           earnings=None, now=now)
+    hold = cash.holding(paths) if action == BUY else None                 # P25: no buy-back
     row = {"at": now.astimezone(timezone.utc).isoformat(timespec="seconds"), "kind": kind,
            "action": action, "ticker": TICKER, "reason": reason, "stop": stop,
-           "session": ctx.session.isoformat(), "close": ctx.close, "allowed": checked.allowed,
-           "refusals": list(checked.refusals), "warnings": list(checked.warnings)}
+           "session": ctx.session.isoformat(), "close": ctx.close, "allowed": checked.allowed and not hold,
+           "refusals": [*checked.refusals, *([cash.refusal(hold)] if hold else [])],
+           "warnings": list(checked.warnings)}
     state.append(paths.log("suggestions"), row)
     return row
 
@@ -87,8 +90,9 @@ def hold_reason(ctx: Context, level: float) -> str:
 
 
 def pending(paths: state.Paths) -> str | None:
-    """An allowed BUY or SELL not yet followed by an opposite one: 'BUY' or 'SELL' (or None)."""
-    sides = [str(r["action"]) for r in state.rows(paths.log("suggestions"))
+    """An allowed BUY or SELL not yet followed by an opposite one: 'BUY' or 'SELL' (or None). An exit
+    at a close (cash.py) counts as a SELL."""
+    sides = [str(r["action"]) for r in cash.book(paths)
              if r.get("allowed") and r.get("action") in (BUY, SELL)]
     return sides[-1] if sides else None
 
@@ -96,8 +100,7 @@ def pending(paths: state.Paths) -> str | None:
 def after_exit(paths: state.Paths) -> bool:
     """The latest allowed BUY or SELL is an URGENT-EXIT: the pot is (or is about to be) cash after
     an exit -- when his words may also clear its 10% brake (QT-24, his GO of 2026-10-23)."""
-    rows = [r for r in state.rows(paths.log("suggestions"))
-            if r.get("allowed") and r.get("action") in (BUY, SELL)]
+    rows = [r for r in cash.book(paths) if r.get("allowed") and r.get("action") in (BUY, SELL)]
     return bool(rows) and rows[-1].get("kind") == "urgent-exit"
 
 

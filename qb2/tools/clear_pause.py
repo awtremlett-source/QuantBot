@@ -7,7 +7,10 @@ verbatim in the brake state (data/qb2/brakes.jsonl); empty words are refused, an
 so is a clear when the bot is not paused. Clearing restarts the bot's measuring
 from that day's value (qb2/guard/brakes.py says why).
 
-CLI: ``python -m qb2.tools.clear_pause --words "GO: ..." [--pot advisor]``
+Since QT-37 (P25) it is also the ONLY way to clear the advisor's HOLD-CASH (``--hold-cash``): no
+as-if buy-back passes while it is set (qb2/advisor/cash.py); his words are recorded verbatim.
+
+CLI: ``python -m qb2.tools.clear_pause --words "GO: ..." [--pot advisor | --hold-cash]``
 """
 
 from __future__ import annotations
@@ -15,9 +18,10 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Sequence
+from datetime import datetime, timezone
 from pathlib import Path
 
-from qb2.advisor import engine
+from qb2.advisor import cash, engine
 from qb2.advisor import state as record
 from qb2.execution.safety import Blocked
 from qb2.guard import brakes
@@ -29,8 +33,14 @@ def main(argv: Sequence[str] | None = None, *, state: Path | None = None,
                                                  "(or, after an urgent exit, its 10% brake).")
     parser.add_argument("--words", required=True, help="your own words, verbatim")
     parser.add_argument("--pot", choices=("bot", "advisor"), default="bot")
+    parser.add_argument("--hold-cash", action="store_true", help="clear the advisor's HOLD-CASH (P25)")
     args = parser.parse_args(argv)
     try:
+        if args.hold_cash:
+            row = cash.clear_hold(advisor or record.Paths.default(), args.words, datetime.now(timezone.utc))
+            print(f"HOLD-CASH cleared with your words, recorded verbatim ({row['at']}). The advisor may "
+                  "suggest buying back by its normal rule (R6) from its next run.")
+            return 0
         exited = args.pot == "advisor" and engine.after_exit(advisor or record.Paths.default())
         fresh = brakes.Brakes(state).clear_pause(args.words, pot=args.pot, after_exit=exited)
     except Blocked as why:

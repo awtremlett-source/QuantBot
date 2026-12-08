@@ -12,9 +12,10 @@ than one new session): every open stop checked on the newest final close, logged
       on; a close >= L x 1.10 -> BUY again, re-checked daily while the signal holds; refused while
       the advisor pot's brake is on, and the page then says it waits behind the brake.
    f = 15%; 10% when unsettled: the brake on before the day, or VIX's close before it above 30, or
-   none within 5 days. 3. The shadows' new days. 4. The weekly review: the first run on a Friday once the
-   store holds the session before it; a later run catches it up and says so; an older Friday with
-   no review: MISSED. 5. The reconciliation (RED if any written day moved) and the page.
+   none within 5 days. e. An exit at d's CLOSE (P25 switch-off, dead-man: cash.py, deadman.py) acts after
+   d's stop check, closing the stop; HOLD-CASH refuses every BUY (engine.issue). 3. The shadows' new days.
+   4. The weekly review: the first run on a Friday once the store holds the session before it; a later run
+   catches it up and says so; an older Friday with no review: MISSED. 5. The reconciliation and the page.
 A newest final close older than the last finished session: the stop UNCHECKED, said so; RED (loud)
 only once the top-up is overdue (clean_step.due_by: 10:00 UK next weekday) -- never every evening.
 A session VWRL's store lacks though a later one has: a SKIPPED row, named UNCHECKED (skips.py, QT-26 C).
@@ -32,7 +33,7 @@ from typing import Any
 
 import pandas as pd
 
-from qb2.advisor import engine, held_back, live, page, price_check, scorecard, shadow, skips, state
+from qb2.advisor import cash, deadman, engine, held_back, live, page, price_check, scorecard, shadow, skips, state
 from qb2.data import clean_step, universe
 from qb2.execution.safety import ADVISOR, Blocked
 from qb2.guard import brakes, stops
@@ -66,8 +67,7 @@ def advisor_stop(ledger: stops.Ledger) -> stops.Stop | None:
     return next((s for s in ledger.stops().values() if s.pot == ADVISOR), None)
 
 
-def unsettled_on(day: date, brake: brakes.State | None, through: date,
-                 clean_root: Path | None) -> tuple[bool, float | None]:
+def unsettled_on(day: date, brake: brakes.State | None, through: date, clean_root: Path | None) -> tuple[bool, float | None]:
     vix, _ = live.vix_before(day, through, clean_root)
     return stops.unsettled(brakes.tighten(brake), vix), vix
 
@@ -85,7 +85,7 @@ def run(now: datetime, paths: state.Paths, *, clean_root: Path | None = None,
     income, _ = advisor_rules.income(engine.TICKER, "LSE", bars, clean_root)
     todo = [d for d in sessions if d.isoformat() not in {r["session"] for r in written}]
     holes = skips.holes(lse_sessions(arm, through), sessions, written)          # QT-26 C: passed over
-    lines: list[str] = []
+    lines: list[str] = deadman.step(paths, now, bars, sessions, written)      # P25: armed only at switch-on
     if len(todo) > 1:                                                  # 1. on waking
         acts = ledger.catch_up({engine.TICKER: float(bars["close"].iloc[-1])}) if advisor_stop(ledger) else []
         lines += [f"woke after {len(todo)} sessions: stops checked, {len(acts)} to act on (logged)"]
@@ -93,12 +93,11 @@ def run(now: datetime, paths: state.Paths, *, clean_root: Path | None = None,
         if d in holes:                                                 # a skipped row, in its place
             state.append(paths.log("days"), skips.row(d, advisor_stop(ledger)))
             continue
-        k = sessions.index(d)
-        brake = brake_log.state(ADVISOR)
+        k, brake = sessions.index(d), brake_log.state(ADVISOR)
         uns, vix = unsettled_on(d, brake, through, clean_root)
-        suggested = state.rows(paths.log("suggestions"))
+        suggested = cash.book(paths)                                   # suggestions + exits (P25)
         fills = scorecard.as_if(suggested, sessions[:k + 1])
-        for f in (f for f in fills if f.session == d):                    # a. fills at d's open
+        for f in (f for f in fills if f.session == d and not f.at_close):  # a. fills at d's open
             held = advisor_stop(ledger)
             if f.side == scorecard.BUY and held is None:
                 ledger.open(position_id=f"ADV-0-{d}", pot=ADVISOR, ticker=engine.TICKER, market="LSE",
@@ -130,6 +129,7 @@ def run(now: datetime, paths: state.Paths, *, clean_root: Path | None = None,
                                      f"close was £{low:,.2f}; it closed at £{close:,.2f} on {d}, 10% or "
                                      "more above that -- the re-buy signal. New safety stop "
                                      f"{stops.FALLS[uns]:.0%} below the price paid."))
+        cash.close_out(ledger, fills, d, advisor_stop(ledger))           # e. an exit at d's close
         stop = advisor_stop(ledger)
         state.append(paths.log("days"), {**scorecard.line(day), "stop": stop.level if stop else None,
                                          "unsettled": uns, "vix_before": vix, "brake": brake.level,
@@ -137,7 +137,7 @@ def run(now: datetime, paths: state.Paths, *, clean_root: Path | None = None,
     if shadows and todo:
         shadows_for(paths, todo, arm, through, clean_root)
     lines += weekly(paths, now, arm, through, ledger, brake_log, clean_root, first_review)
-    fresh = scorecard.record(bars, sessions, scorecard.as_if(state.rows(paths.log("suggestions")), sessions),
+    fresh = scorecard.record(bars, sessions, scorecard.as_if(cash.book(paths), sessions),
                              income, instrument)
     red = scorecard.reconcile([r for r in written if not skips.is_skip(r)], fresh)
     lines += [f"RED: the scorecard does not reconcile -- {x}" for x in red]
@@ -209,7 +209,7 @@ def today_line(now: datetime, paths: state.Paths, ledger: stops.Ledger, bars: pd
             out.append(f"RED: {cause} (due {due:%a %d %b %H:%M} UK): the stop has been unchecked since {have}")
     if rows:
         r = rows[-1]
-        held = (f"holding VWRL as if bought (stop £{stop.level:,.2f})" if stop else "in cash")
+        held = (f"holding VWRL as if bought (stop £{stop.level:,.2f})" if stop else cash.label(paths))
         out.append(f"{held}; VWRL closed £{float(r['close']):,.2f} on {r['session']}; as-if pot "
                    f"£{float(r['value_1x']):,.2f} ({float(r['pct_1x']):+.2f}%) at 1x costs, "
                    f"£{float(r['value_2x']):,.2f} at 2x; brake {r['brake']}")
@@ -218,7 +218,7 @@ def today_line(now: datetime, paths: state.Paths, ledger: stops.Ledger, bars: pd
 
 def write_page(now: datetime, paths: state.Paths, arm: date, lines: Sequence[str]) -> None:
     status = {"line": next((x for x in reversed(lines) if x.startswith(("holding", "in cash"))), "no line"),
-              "warnings": [x for x in lines if x.startswith(("UNCHECKED", "SKIPPED", "RED", "the weekly"))] + price_check.page_lines(paths, engine.TICKER),
+              "warnings": [x for x in lines if x.startswith(("UNCHECKED", "SKIPPED", "RED", "the weekly", "dead-man"))] + price_check.page_lines(paths, engine.TICKER),
               "reconciled": "OK" if "reconciled: OK" in lines else "RED"}
     text = page.build(now, arm=arm, days=state.rows(paths.log("days")),
                       suggestions=state.rows(paths.log("suggestions")), runs=state.rows(paths.log("runs")),
