@@ -90,8 +90,8 @@ OPERATOR_WORDS: tuple[str, ...] = (
 
 # P18/P19 agreed 2026-10-03, P20 agreed 2026-10-04, P21 chosen 2026-10-29 (G3, QT-29),
 # P22 accepted 2026-11-08 (QT-30), P23 decided 2026-12-03 (QT-36), P24 2026-12-04 (QT-37A),
-# P25 2026-12-04 (QT-37) -- verbatim.
-DECISION_IDS: tuple[str, ...] = tuple(f"P{n}" for n in range(1, 26))
+# P25 2026-12-04 (QT-37), P26 2026-12-08 (QT-38) -- verbatim.
+DECISION_IDS: tuple[str, ...] = tuple(f"P{n}" for n in range(1, 27))
 STAGE_IDS: tuple[str, ...] = (
     "S0", "S1", "S2a", "S2b", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10",
     "S11", "S12", "S13", "S14", "S15",
@@ -955,6 +955,28 @@ def test_p25_records_his_switch_off_words_verbatim() -> None:
                  "his own words", "dead-man", "07:00–20:00", "armed only at switch-on", "P24 stands",
                  "tests/qb2/test_qt37_switch_off.py"):
         assert must in block, must
+
+
+# ------------------------------------------- QT-38: one run a day, P26 ---
+
+P26_WORDS = ("so no leaving the PC on all day, just a small part of the day",
+             "having a moving stop is something i want",
+             "if the market moves too much downwards in a small timetrame, like an investor stop catch that "
+             "catches peoples stops. we need to avoid and know about this.",
+             "Please make sure there is no Real money involved at all untill i give express permission",
+             "alright give me the box to paste")
+
+
+def test_p26_records_his_words_and_the_seven_rules() -> None:
+    """His words verbatim; the lock; one run a day; the stop unchanged; 1 day alerts, 3 exit; the buy-back."""
+    block = " ".join(decision_blocks()["P26"].split())
+    assert all(words in block for words in P26_WORDS) and "Tue 8 Dec 2026" in block
+    for must in ("REAL_MONEY_GO.json", "No code writes that file", "never a way round", '"paper money"',
+                 "10:20 UK", "15% below the highest close", "10% when unsettled", "raise-only",
+                 "3 in a row", "R6", "ONLY way back after an URGENT-EXIT", "never back-dated", "PLAN ONLY",
+                 "must be confirmed first"):
+        assert must in block, must
+
 
 def test_s6_is_closed_with_no_survivor() -> None:
     heading = plan_text().split("### S6", 1)[1].splitlines()[0]

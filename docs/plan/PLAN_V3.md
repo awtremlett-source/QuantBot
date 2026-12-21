@@ -695,6 +695,38 @@ it to stop?"*
 HOLD-CASH set → R6 cannot fire, cleared → R6 works; the dead-man: missed weekday → exit, weekend, holiday and
 disarmed → none; switch_on's dry run changes nothing; every scheduled launch carries the no-window flag).
 
+**P26 — One run a day, no real money without his express words, and the paper pot buys back in (QT-38).**
+The operator's words, verbatim (Tue 8 Dec 2026, UK), with what each answered: *"so no leaving the PC on all day,
+just a small part of the day"* (one run a day) · *"having a moving stop is something i want"* (the stop stays
+exactly as built) · *"if the market moves too much downwards in a small timetrame, like an investor stop catch
+that catches peoples stops. we need to avoid and know about this."* (the fast-fall alert) · *"Please make sure
+there is no Real money involved at all untill i give express permission"* (the real-money lock) · *"alright give
+me the box to paste"* (his yes to QT-38: switch back on, and buy the core paper pot back in). Mon 21 Dec 2026,
+22:30 UK: *"Give me the Next Thing."* (the re-issue).
+1. **Real money: none until his express words**, enforced by a lock: every door that could reach a real account
+   refuses unless data/REAL_MONEY_GO.json holds his words, dated within 24 hours. No code writes that file. The
+   practice-host-only checks stay; the lock is an extra layer, never a way round them.
+2. **Wording he reads:** "paper money" / "paper trade", never "cash" alone.
+3. **One run a day:** 10:20 UK on weekdays, or when the PC is next turned on. The hourly schedule ends: it served
+   the retired bot. No 1-minute, 5-minute or hourly recording.
+4. **The moving stop is unchanged:** 15% below the highest close, 10% when unsettled, raise-only, judged on the
+   close.
+5. **The dead-man switch, gentler** (replaces P25.4's one-day rule): 1 missed working day = an alert only; 3 in a
+   row = the as-if pot comes out, at the next CONFIRMED close. A working day counts as run if a daily run started
+   on that UK day and finished with its advisor step completed; it is judged only once the day is over.
+6. **Buy-back.** R6 (a close at least 10% above the lowest close since the exit) stays the ONLY way back after an
+   URGENT-EXIT. It does not govern a switch-off or dead-man exit, because those are not market signals: they buy
+   back at the next London open after QuantBot is running again, never back-dated. Why it is recorded: under R6 the
+   4 Dec switch-off sale (£135.99) could not be bought back until about £148 or higher.
+7. **Stage 2 idea, PLAN ONLY, nothing built:** the main stop in the program on closes, plus a wider (about 25%,
+   STARTING FIGURE) backstop order held at Trading 212 for a crash while the PC is off. How Trading 212's stop
+   orders behave must be confirmed first.
+
+*Enforcer:* tests/plan/test_plan_v3.py (these words); tests/qb2/test_qt38_real_money_lock.py (each door refuses
+without the GO; nothing writes the file); tests/qb2/test_qt38_dead_man.py (1 missed day alerts, 3 exit);
+tests/qb2/test_qt38_buy_back.py (a switch-off buys back once at the next open; after an urgent exit R6 governs);
+tests/qb2/test_qt38_daily_run.py (one entry, no intraday recording).
+
 ---
 
 ## Carried from V2

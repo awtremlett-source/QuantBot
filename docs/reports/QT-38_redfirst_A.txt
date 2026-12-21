@@ -1,0 +1,8 @@
+E       KeyError: 'P26'
+
+tests\plan\test_plan_v3.py:972: KeyError
+=========================== short test summary info ===========================
+FAILED tests/plan/test_plan_v3.py::test_every_decision_is_present - Assertion...
+FAILED tests/plan/test_plan_v3.py::test_every_decision_names_a_non_empty_enforcer[P26]
+FAILED tests/plan/test_plan_v3.py::test_p26_records_his_words_and_the_seven_rules
+3 failed, 210 passed in 3.22s
