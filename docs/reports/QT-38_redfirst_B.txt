@@ -1,0 +1,14 @@
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SystemExit
+
+tests\qb2\test_qt38_real_money_lock.py:58: Failed
+=========================== short test summary info ===========================
+FAILED tests/qb2/test_qt38_real_money_lock.py::test_each_door_refuses_in_one_line_and_a_non_zero_exit[a look-alike of the practice address]
+FAILED tests/qb2/test_qt38_real_money_lock.py::test_each_door_refuses_in_one_line_and_a_non_zero_exit[a setting holding another address]
+FAILED tests/qb2/test_qt38_real_money_lock.py::test_each_door_refuses_in_one_line_and_a_non_zero_exit[a setting that says live]
+FAILED tests/qb2/test_qt38_real_money_lock.py::test_each_door_refuses_in_one_line_and_a_non_zero_exit[every order call's address check]
+FAILED tests/qb2/test_qt38_real_money_lock.py::test_each_door_refuses_in_one_line_and_a_non_zero_exit[the order client's address]
+FAILED tests/qb2/test_qt38_real_money_lock.py::test_each_door_refuses_in_one_line_and_a_non_zero_exit[the read client's address]
+FAILED tests/qb2/test_qt38_real_money_lock.py::test_each_door_refuses_in_one_line_and_a_non_zero_exit[the read transport]
+FAILED tests/qb2/test_qt38_real_money_lock.py::test_each_door_refuses_in_one_line_and_a_non_zero_exit[the sender once armed]
+8 failed, 4 passed in 1.69s

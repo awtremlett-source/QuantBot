@@ -177,6 +177,21 @@ def _no_real_data_writes(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         _guard_on = False
 
 
+@pytest.fixture
+def his_real_money_words(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P26 (QT-38): the real-money lock refuses first at these doors. A test of what stands BEHIND it (the
+    practice-only checks, the armed sender's chain) puts words on file in a tmp folder, and so also proves
+    that a GO is no way round them."""
+    import json
+    from datetime import datetime, timezone
+
+    from qb2.tools import real_money_go
+    go = tmp_path / "REAL_MONEY_GO.json"
+    go.write_text(json.dumps({"words": "the test suite plants these words",
+                              "said_at": datetime.now(timezone.utc).isoformat()}), encoding="utf-8")
+    monkeypatch.setattr(real_money_go, "GO_FILE", go)
+
+
 @pytest.fixture(autouse=True)
 def second_price_agrees(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """P22 (QT-30): the older advisor tests are about other rules, so every close is CONFIRMED for them.

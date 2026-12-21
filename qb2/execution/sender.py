@@ -44,6 +44,7 @@ from pathlib import Path
 from qb2.execution import safety, xcheck
 from qb2.execution.fill_recorder import FillRecorder
 from qb2.guard import brakes, earnings_window, pots, stops
+from qb2.tools import real_money_go
 
 # DISARMED. Nothing in qb2 may set this True; arming is S10, under its own box.
 ARMED = False
@@ -116,6 +117,7 @@ def send(request: OrderRequest, *,
         raise NotArmed(
             "the order sender is disarmed: S2b builds the refusals, S10 builds "
             "the sending. Nothing was sent.")
+    real_money_go.require("the order sender's arming path")              # P26: armed is not enough
 
     # 2. The killswitch stops buying, never selling.
     if request.side == BUY:

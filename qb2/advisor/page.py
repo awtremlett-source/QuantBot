@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from qb2.advisor.engine import NAME
 from qb2.advisor.scorecard import POT_GBP
+from qb2.tools import real_money_go
 
 UK = ZoneInfo("Europe/London")
 ROWS = 10                          # the as-if record's last rows on the page (skips.py: final notes)
@@ -35,7 +36,7 @@ def build(now: datetime, *, arm: date | None, days: Sequence[Mapping[str, Any]],
           shadows: Sequence[Mapping[str, Any]], status: Mapping[str, Any]) -> str:
     """The whole page from the record; ``status`` = today's line's figures (daily.py)."""
     today = now.astimezone(UK).date()
-    out = [f"# QuantBot advisor — {now.astimezone(UK):%A %d %B %Y, %H:%M} UK", ""]
+    out = [real_money_go.line(), "", f"# QuantBot advisor — {now.astimezone(UK):%A %d %B %Y, %H:%M} UK", ""]
     if arm is None:
         return "\n".join(out + ["Not armed yet: nothing is suggested or scored until it is.", ""])
     out += ["**What this is.** The advisor only ever SUGGESTS; you decide and trade by hand. Its "

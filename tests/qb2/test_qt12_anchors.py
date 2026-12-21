@@ -267,6 +267,7 @@ def test_f1_the_host_is_the_hard_coded_practice_url() -> None:
     assert anchors.DEMO_BASE_URL == DEMO_BASE_URL
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_f1_a_planted_live_url_is_refused_before_any_network_call(
         monkeypatch: pytest.MonkeyPatch) -> None:
     live_url = planted_live_url()
@@ -286,6 +287,7 @@ def test_f1_a_planted_live_url_is_refused_before_any_network_call(
     assert wire.calls == []
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 @pytest.mark.parametrize("url", [
     "https://demo.trading212.com.evil.example/api/v0/equity/account/summary",
     "http://demo.trading212.com/api/v0/equity/account/summary",
@@ -298,6 +300,7 @@ def test_f1_lookalike_hosts_are_refused(url: str) -> None:
         anchors.assert_demo_url(url)
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_f1_the_refusal_never_echoes_the_bad_host() -> None:
     """A message that printed the live host would carry it into a log."""
     with pytest.raises(LiveServerRefused) as caught:
@@ -305,6 +308,7 @@ def test_f1_the_refusal_never_echoes_the_bad_host() -> None:
     assert "live." not in str(caught.value)
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_f1_an_env_override_is_refused(tmp_path: Path) -> None:
     empty = tmp_path / "empty.env"
     empty.write_text("", encoding="utf-8")
@@ -324,6 +328,7 @@ def test_f1_an_env_override_is_refused(tmp_path: Path) -> None:
                                    "T212_API_KEY": "key-not-real"}, empty)
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_f1_main_refuses_an_override_before_reading_anything(
         monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setenv("T212_ENV", "live")

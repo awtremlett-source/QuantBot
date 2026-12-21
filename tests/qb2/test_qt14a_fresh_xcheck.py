@@ -112,6 +112,7 @@ def test_the_sender_still_refuses_everything() -> None:
                             market_is_open=True, price_check=check)
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_armed_the_cross_check_is_a_step_in_the_chain(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(sender, "ARMED", True)

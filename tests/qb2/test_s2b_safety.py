@@ -378,6 +378,7 @@ def test_the_sender_is_disarmed_and_nothing_can_arm_it() -> None:
         sender.send(request, market_is_open=True)
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_even_armed_there_is_nothing_behind_the_door(
         monkeypatch: pytest.MonkeyPatch) -> None:
     """Belt and braces: arming it reaches a function that refuses to exist --
@@ -393,6 +394,7 @@ def test_even_armed_there_is_nothing_behind_the_door(
                     stop_plan=stops.plan("ISFl_EQ", 7.0, 0.1))
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_a_buy_is_refused_while_the_killswitch_is_armed(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(sender, "ARMED", True)
@@ -402,6 +404,7 @@ def test_a_buy_is_refused_while_the_killswitch_is_armed(
         sender.send(request, market_is_open=True, root=tmp_path)
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_a_sell_is_still_allowed_while_the_killswitch_is_armed(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """A killswitch that trapped us in a position would not be safety."""
@@ -417,6 +420,7 @@ def test_a_sell_is_still_allowed_while_the_killswitch_is_armed(
     assert sold == ["ISFl_EQ"]
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_a_buy_into_a_closed_market_is_refused(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """P4: a queued buy would fill with nothing watching it."""
@@ -426,6 +430,7 @@ def test_a_buy_into_a_closed_market_is_refused(
         sender.send(request, market_is_open=False, root=tmp_path)
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_a_sell_into_a_closed_market_is_allowed_through(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Getting out must never be blocked by the clock; P4 sells pre-market."""
@@ -436,6 +441,7 @@ def test_a_sell_into_a_closed_market_is_allowed_through(
                        place=lambda r: "sold") == "sold"
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_a_second_order_for_a_pending_ticker_is_refused(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Row e: the endpoints are not idempotent, so never send twice."""
@@ -446,6 +452,7 @@ def test_a_second_order_for_a_pending_ticker_is_refused(
                     pending_bot_tickers=["ISFl_EQ"])
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_an_unresolved_intent_blocks_a_resend(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """The crash case: we may already have ordered. Reconcile, never resend."""
@@ -460,6 +467,7 @@ def test_an_unresolved_intent_blocks_a_resend(
                     recorder=recorder)
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_every_refusal_is_written_down(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(sender, "ARMED", True)

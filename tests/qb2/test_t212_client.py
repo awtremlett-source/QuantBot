@@ -154,6 +154,7 @@ def test_a_non_get_is_refused_before_any_socket_is_opened(
     assert opened, "blocking sockets blocked nothing, so the test above proved nothing"
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_the_client_refuses_a_non_practice_base_url() -> None:
     with pytest.raises(ReadOnlyViolation, match="practice"):
         T212DemoClient(credentials=FAKE, base_url="https://example.com/api/v0")

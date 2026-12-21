@@ -35,7 +35,7 @@ from zoneinfo import ZoneInfo
 
 from qb2.data import clean_step, daily_step, earnings_step
 from qb2.ingest import t212_fresh, xcheck_shadow
-from qb2.tools import delay_count, governor, quiet, run_times, sample_delay
+from qb2.tools import delay_count, governor, quiet, real_money_go, run_times, sample_delay
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO_ROOT / "logs" / "status_push"
@@ -125,7 +125,7 @@ def build_status(manifest: Path, log_dir: Path, now: datetime,
             if str(r["at_utc"])[:10] >= SINCE.isoformat()]
     meters = {str(m["market"]): m for m in delay_count.session_meter(
         manifest, markets=[m for m, _ in MARKETS], today=now.date())}
-    lines = ["# QB2 recorder status", "",
+    lines = [real_money_go.line(), "", "# QB2 recorder status", "",
              f"- Updated at: {_uk(now):%Y-%m-%d %H:%M} (UK)",
              f"- Last recorder run: {last_run(log_dir)}",
              *run_times.judge(starts, now),

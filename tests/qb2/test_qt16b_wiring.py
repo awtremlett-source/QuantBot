@@ -26,6 +26,7 @@ from qb2.guard import brakes, earnings_window, pots, suggestion
 from qb2.guard import stops as S
 from qb2.tools import clear_pause
 
+pytestmark = pytest.mark.usefixtures("his_real_money_words")     # P26: the checks BEHIND the real-money lock
 QB2 = Path(__file__).resolve().parents[2] / "qb2"
 NOW = datetime(2026, 10, 12, 15, tzinfo=timezone.utc)
 BUY = OrderRequest("AAPL_US_EQ", "BUY", 1.0, "US", 200.0, 5.0, consideration_gbp=150.0)

@@ -71,6 +71,7 @@ from qb2.execution.t212_client import (KEY_VARIABLE, BrokerError, Credentials,
                                        CredentialsMissing, Endpoint, Response,
                                        T212DemoClient, Throttle, read_env_file)
 from qb2.ingest import verify_universe
+from qb2.tools import real_money_go
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -184,6 +185,7 @@ class UnitUnknown(AnchorRefused):
 def assert_demo_url(url: str) -> None:
     """Refuse anything but the practice API. The bad host is never echoed --
     a refusal message that printed it would carry it into a log."""
+    real_money_go.guard_url(url, "the anchor buyer")             # P26, before F1's own check
     parts = urlsplit(url)
     if (parts.scheme != "https" or parts.hostname != DEMO_HOST
             or parts.port not in (None, 443) or parts.username or parts.password
@@ -217,6 +219,7 @@ def refuse_host_overrides(environ: Mapping[str, str] | None = None,
                 or value.startswith(DEMO_BASE_URL.lower() + "/")):
             offenders.append(name)
     if offenders:
+        real_money_go.require("a T212_* setting that points away from the practice server")
         raise LiveServerRefused(
             f"refusing to run: {', '.join(sorted(offenders))} points somewhere "
             "other than the practice server (values not shown). The anchor "
@@ -953,6 +956,7 @@ class AnchorOrderClient:
                  transport: OrderTransport | None = None,
                  base_url: str = DEMO_BASE_URL,
                  throttle: Throttle | None = None) -> None:
+        real_money_go.guard_url(base_url, "the anchor order client")
         if base_url != DEMO_BASE_URL:
             raise LiveServerRefused(
                 "the anchor order client is fixed to the practice server")

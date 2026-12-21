@@ -39,6 +39,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from qb2.tools import real_money_go
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # The PRACTICE environment, and nothing else. FACTS.md row b1.
@@ -102,8 +104,7 @@ class Response:
     body: bytes
 
 
-# method, url, headers -> Response
-Transport = Callable[[str, str, Mapping[str, str]], Response]
+Transport = Callable[[str, str, Mapping[str, str]], Response]     # method, url, headers
 
 
 def read_env_file(path: Path | None = None) -> dict[str, str]:
@@ -168,6 +169,7 @@ def available(environ: Mapping[str, str] | None = None,
 def urllib_transport(method: str, url: str,
                      headers: Mapping[str, str]) -> Response:
     """The real network. Refuses anything but GET before it opens a socket."""
+    real_money_go.guard_url(url, "the read-only transport")                     # P26
     if method != "GET":
         raise ReadOnlyViolation(
             f"this client is read-only: {method} is not permitted (url path "
@@ -254,6 +256,7 @@ class T212DemoClient:
                  transport: Transport | None = None,
                  throttle: Throttle | None = None,
                  base_url: str = DEMO_BASE_URL) -> None:
+        real_money_go.guard_url(base_url, "the read-only client")               # P26
         if not base_url.startswith("https://demo."):
             raise ReadOnlyViolation(
                 "this client may only talk to the practice environment")
@@ -290,9 +293,8 @@ class T212DemoClient:
         heard (FACTS row e: a resend could duplicate it). One page of 50 is
         enough for that: the order being looked for is minutes old.
         """
-        query = urllib.parse.urlencode(
-            {k: v for k, v in (("ticker", ticker), ("limit", min(limit, 50)))
-             if v is not None})
+        query = urllib.parse.urlencode({k: v for k, v in (("ticker", ticker), ("limit", min(limit, 50)))
+                                        if v is not None})
         payload = self._read("history_orders", query)
         items = payload.get("items") if isinstance(payload, dict) else None
         if not isinstance(items, list):
@@ -315,9 +317,8 @@ class T212DemoClient:
             self._throttle.before(name, endpoint)
             response = self._transport("GET", url, self._headers())
         if response.status != 200:
-            raise BrokerError(
-                f"{name}: practice API replied {response.status} "
-                f"({len(response.body)} bytes)")
+            raise BrokerError(f"{name}: practice API replied {response.status} "
+                              f"({len(response.body)} bytes)")
         try:
             return json.loads(response.body.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -343,6 +344,5 @@ class T212DemoClient:
         folder.mkdir(parents=True, exist_ok=True)
         stamp = (today or date.today()).isoformat()
         target = folder / f"instruments-{stamp}.json"
-        target.write_text(json.dumps(self.instruments(), indent=1),
-                          encoding="utf-8")
+        target.write_text(json.dumps(self.instruments(), indent=1), encoding="utf-8")
         return target

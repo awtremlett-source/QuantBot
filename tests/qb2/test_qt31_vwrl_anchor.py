@@ -220,6 +220,7 @@ def test_vwrl_is_planned_as_one_buy_of_about_a_pound(tmp_path: Path) -> None:
     assert "names to buy: 1 (1 now, 0 when their market opens)" in anchors.render(p)
 
 
+@pytest.mark.usefixtures("his_real_money_words")
 def test_a_non_practice_host_is_refused_before_any_socket(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     assert anchors.DEMO_BASE_URL == "https://demo.trading212.com/api/v0"
