@@ -1,13 +1,15 @@
-"""P25 (QT-37): the dead-man switch. Built now, DISARMED; armed only at switch-on (qb2/tools/switch_on.py).
+"""P26.5 (QT-38): the dead-man switch, gentler. Disarmed until switch-on (qb2/tools/switch_on.py).
 
-Agreed Fri 4 Dec 2026, 23:31-23:32 UK: one WHOLE weekday 07:00-20:00 UK with no successful recorder run
-(weekends and UK/US market holidays excluded) = an as-if exit of the whole advisor pot to cash at the
-next CONFIRMED close (P22's price check), reason "dead-man: missed <date>". Buy-back by the normal rule
-(R6) unless HOLD-CASH is set (engine.issue refuses it then).
-* A successful run: a recorder log (logs/recorder/run-*.log, record_now.RunLog) that STARTED in the
-  07:00-20:59 UK hour band of that day (its 20:00 trigger included) and FINISHED with exit=0.
-* Counted only for days after the arming AND after the position's buy filled, and only within the last
-  LOOKBACK_DAYS -- far inside the logs' 30-day rotation, so a deleted old log never reads as missed.
+Replaces P25.4's one-day rule. 1 or 2 missed working days in a row = an alert line only; 3 in a row = an
+as-if exit of the whole advisor pot into paper money at the next CONFIRMED close (P22's price check). The way
+back is buy_back.py: the next London open once QuantBot is running again (never the 10% rule).
+* A working day (weekday, London AND New York both trade) counts as RUN if a daily run (daily_run.py's log)
+  STARTED at any time that UK day and reached its finish line with DONE_LINE in it, its advisor step's own
+  mark. Warnings (exit 1) still count; a crash, or an advisor that stopped, does not.
+* A day is judged only once it is over, at midnight UK. A run still going over midnight leaves its own day
+  unjudged. A late run after midnight repairs nothing: it breaks the streak for its own day.
+* Counted only for whole UK days after the arming AND after the position's buy filled, and only within the
+  last LOOKBACK_DAYS -- inside the logs' 30-day rotation, so a deleted old log never reads as missed.
 * The exit goes through cash.exit_at_close, which never rewrites a recorded day. Paper only.
 data/qb2/advisor/deadman.json: absent = disarmed. :func:`arm` is its only writer.
 """
@@ -29,10 +31,12 @@ from qb2.research import fills as exchange
 
 UK = ZoneInfo("Europe/London")
 RUNS = state.REPO_ROOT / "logs" / "recorder"              # record_now.LOG_DIR (tested equal)
-FIRST_HOUR, LAST_HOUR = 7, 20                             # the recorder's hourly triggers, UK
-LOOKBACK_DAYS = 14                                        # < record_now.LOG_KEEP_DAYS (30)
+OUT_AFTER = 3                                             # P26.5: this many in a row and the pot comes out
+LOOKBACK_DAYS = 28                                        # < record_now.LOG_KEEP_DAYS (30)
+DONE_LINE = "  advisor step: completed"                   # daily_run writes it once the advisor's job is done
+STILL_GOING = timedelta(hours=3)                          # Windows stops the task at 3 h: older = killed
 STARTED = re.compile(r"^==== run started (\S+)", re.MULTILINE)
-FINISHED = re.compile(r"^==== run finished exit=(-?\d+)", re.MULTILINE)
+FINISHED = re.compile(r"^==== run finished exit=-?\d+", re.MULTILINE)
 
 
 def armed_file(paths: state.Paths) -> Path:
@@ -52,17 +56,17 @@ def arm(paths: state.Paths, now: datetime, words: str) -> dict[str, Any]:
     return body
 
 
-def good_runs(folder: Path) -> set[date]:
-    """UK days with a recorder run started 07:00-20:59 UK that finished exit=0."""
+def good_runs(folder: Path, now: datetime) -> set[date]:
+    """UK days with a daily run that finished with its advisor step completed (or is still going)."""
     out: set[date] = set()
     for path in sorted(folder.glob("run-*.log")) if folder.is_dir() else []:
         body = path.read_text(encoding="utf-8", errors="replace")
-        start, end = STARTED.search(body), FINISHED.search(body)
-        if start is None or end is None or int(end.group(1)) != 0:
+        if (start := STARTED.search(body)) is None:
             continue
-        at = datetime.fromisoformat(start.group(1)).astimezone(UK)
-        if FIRST_HOUR <= at.hour <= LAST_HOUR:
-            out.add(at.date())
+        at = datetime.fromisoformat(start.group(1))
+        done = FINISHED.search(body) is not None
+        if (done and DONE_LINE in body.splitlines()) or (not done and now - STILL_GOING < at <= now):
+            out.add(at.astimezone(UK).date())
     return out
 
 
@@ -73,36 +77,55 @@ def working_day(day: date) -> bool:
                                      for c in (exchange.CALENDARS["LSE"], exchange.CALENDARS["US"]))
 
 
+def _judged(now: datetime, since: datetime) -> list[date]:
+    """The whole working days after ``since`` that are over at ``now`` (midnight UK), oldest first."""
+    today = now.astimezone(UK).date()
+    first = max(since.astimezone(UK).date(), today - timedelta(days=LOOKBACK_DAYS))
+    days = [first + timedelta(days=i) for i in range((today - first).days)]
+    return [d for d in days if datetime.combine(d, time(0), UK) >= since and working_day(d)]
+
+
 def missed(now: datetime, since: datetime, ran: set[date]) -> list[date]:
-    """Whole working days after ``since`` whose 07:00-20:00 UK window is over, with no good run."""
-    first = max(since.astimezone(UK).date(), (now - timedelta(days=LOOKBACK_DAYS)).astimezone(UK).date())
-    days = [first + timedelta(days=i) for i in range((now.astimezone(UK).date() - first).days + 1)]
-    return [d for d in days if datetime.combine(d, time(FIRST_HOUR), UK) >= since
-            and datetime.combine(d, time(LAST_HOUR), UK) < now and d not in ran and working_day(d)]
+    return [d for d in _judged(now, since) if d not in ran]
+
+
+def streak(gone: list[date], now: datetime, since: datetime) -> list[date]:
+    """The first OUT_AFTER missed working days in a row; else the run of misses still open at ``now``."""
+    row: list[date] = []
+    for d in _judged(now, since):
+        row = [*row, d] if d in gone else []
+        if len(row) == OUT_AFTER:
+            break
+    return row
 
 
 def step(paths: state.Paths, now: datetime, bars: pd.DataFrame, sessions: list[date],
          written: list[dict[str, Any]], *, runs: Path | None = None,
          confirmed: Callable[[date, float], bool] | None = None) -> list[str]:
-    """The daily step's call, before it processes any session. Disarmed or in cash: nothing."""
+    """The daily step's call, before it processes any session. Disarmed or out of the market: nothing."""
     if (on := armed(paths)) is None:
         return []
     book = scorecard.as_if(cash.book(paths), sessions)
     if not book or book[-1].side != scorecard.BUY:
-        return []                                           # already cash: nothing to take out
+        return []                                           # already in paper money: nothing to take out
     since = max(datetime.fromisoformat(str(on["armed_at"])), scorecard.xlon_open(book[-1].session))
-    gone = missed(now, since, good_runs(runs or RUNS))
-    if not gone:
+    row = streak(missed(now, since, good_runs(runs or RUNS, now)), now, since)
+    if not row:
         return []
-    day, through = gone[0], max((date.fromisoformat(str(r["session"])) for r in written), default=None)
+    said = ", ".join(f"{d:%a %d %b}" for d in row)
+    if len(row) < OUT_AFTER:
+        return [f"dead-man: {len(row)} working day{'s' if len(row) > 1 else ''} missed ({said}) -- an alert "
+                f"only; {OUT_AFTER} in a row take the paper money out"]
+    through = max((date.fromisoformat(str(r["session"])) for r in written), default=None)
     is_confirmed = confirmed or _confirmed(paths)
     for i, s in enumerate(sessions):
-        if s > day and (through is None or s > through) and is_confirmed(s, float(bars["close"].iloc[i])):
-            cash.exit_at_close(paths, s, kind="dead-man", reason=f"dead-man: missed {day}", now=now,
-                               written_through=through)
-            return [f"dead-man: missed {day} (no recorder run 07:00-20:00 UK) -- the as-if pot exits to "
-                    f"cash at {s}'s close (£{float(bars['close'].iloc[i]):,.2f})"]
-    return [f"dead-man: missed {day} -- the as-if exit waits for the next CONFIRMED close"]
+        if s > row[-1] and (through is None or s > through) and is_confirmed(s, float(bars["close"].iloc[i])):
+            cash.exit_at_close(paths, s, kind="dead-man", now=now, written_through=through,
+                               reason=f"dead-man: {OUT_AFTER} working days missed in a row, {row[0]} to {row[-1]}")
+            return [f"dead-man: {OUT_AFTER} working days missed in a row ({said}) -- the as-if pot goes into "
+                    f"paper money at {s}'s close (£{float(bars['close'].iloc[i]):,.2f})"]
+    return [f"dead-man: {OUT_AFTER} working days missed in a row ({said}) -- the as-if exit waits for the "
+            "next CONFIRMED close"]
 
 
 def _confirmed(paths: state.Paths) -> Callable[[date, float], bool]:

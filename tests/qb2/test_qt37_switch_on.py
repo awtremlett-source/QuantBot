@@ -33,16 +33,16 @@ def test_the_dry_run_changes_nothing(tmp_path: Path) -> None:
     code, enabled, said = _run(tmp_path, apply=False, words="anything")
     assert code == 0 and enabled == [] and deadman.armed(paths) is None
     assert sorted(p.name for p in paths.root.iterdir()) == before
-    assert said[0].startswith("SWITCH ON -- DRY RUN") and any("QB2-Recorder, QB2-StatusPush" in x for x in said)
+    assert said[0].startswith("SWITCH ON -- DRY RUN") and any("would re-enable: QB2-Recorder (" in x for x in said)
     assert cash.holding(paths) is not None
 
 
-def test_apply_enables_only_the_two_qb2_tasks_arms_the_dead_man_and_keeps_hold_cash(tmp_path: Path) -> None:
+def test_apply_enables_only_the_one_task_arms_the_dead_man_and_keeps_hold_cash(tmp_path: Path) -> None:
     paths = state.Paths.under(tmp_path)
     cash.set_hold(paths, words="w", reason=cash.P25, off_since="Mon 7 Dec", now=NOW)
     code, enabled, _ = _run(tmp_path, apply=True, words="GO: switch it back on")
-    assert code == 0 and enabled == ["QB2-Recorder", "QB2-StatusPush"]
-    assert not set(enabled) & set(switch_on.V1_TASKS)
+    assert code == 0 and enabled == ["QB2-Recorder"]                    # P26: one run a day, one task
+    assert not set(enabled) & set(switch_on.OFF_TASKS)
     armed = deadman.armed(paths)
     assert armed is not None and armed["words"] == "GO: switch it back on" and armed["armed_at"] == "2026-12-09T06:30:00+00:00"
     assert cash.holding(paths) is not None                               # never cleared here
@@ -55,6 +55,13 @@ def test_apply_without_his_words_or_with_a_failed_check_changes_nothing(tmp_path
         code, enabled, said = _run(tmp_path, apply=True, **kwargs)       # type: ignore[arg-type]
         assert code == 2 and enabled == [] and any(x.startswith("REFUSED") for x in said), kwargs
     assert deadman.armed(state.Paths.under(tmp_path)) is None
+
+
+def test_a_task_windows_refused_to_enable_never_arms_the_dead_man(tmp_path: Path) -> None:
+    code = switch_on.run(apply=True, words="GO", paths=state.Paths.under(tmp_path), now=NOW,
+                         clock_check=lambda: GOOD, cap_check=lambda: [],
+                         enable=lambda name: f"{name}: NOT enabled -- Access is denied.", say=lambda s: None)
+    assert code == 2 and deadman.armed(state.Paths.under(tmp_path)) is None
 
 
 def test_nothing_in_switch_on_names_a_v1_task_in_a_command() -> None:

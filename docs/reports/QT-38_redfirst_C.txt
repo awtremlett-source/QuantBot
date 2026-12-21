@@ -1,0 +1,51 @@
+
+=================================== ERRORS ====================================
+______________ ERROR collecting tests/qb2/test_qt38_buy_back.py _______________
+ImportError while importing test module 'C:\Users\mtrem\TRADING\tests\qb2\test_qt38_buy_back.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\qb2\test_qt38_buy_back.py:16: in <module>
+    from qb2.advisor import buy_back, cash, daily, engine, scorecard, state
+E   ImportError: cannot import name 'buy_back' from 'qb2.advisor' (C:\Users\mtrem\TRADING\qb2\advisor\__init__.py)
+______________ ERROR collecting tests/qb2/test_qt38_daily_run.py ______________
+ImportError while importing test module 'C:\Users\mtrem\TRADING\tests\qb2\test_qt38_daily_run.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\qb2\test_qt38_daily_run.py:19: in <module>
+    from qb2.tools import daily_run, governor, record_now, run_times, status_push, switch_on
+E   ImportError: cannot import name 'daily_run' from 'qb2.tools' (C:\Users\mtrem\TRADING\qb2\tools\__init__.py)
+=========================== short test summary info ===========================
+ERROR tests/qb2/test_qt38_buy_back.py
+ERROR tests/qb2/test_qt38_daily_run.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!
+2 errors in 1.43s
+
+
+The same tests with the code written, then each planted mutant in turn (the tree restored after each):
+MUTANT the switch comes out after 1 day (P25's old rule): 2 failed, 9 deselected in 8.99s
+  FAILED tests/qb2/test_qt38_dead_man.py::test_one_missed_day_is_an_alert_only
+  FAILED tests/qb2/test_qt38_dead_man.py::test_two_missed_days_are_still_an_alert_only
+MUTANT an advisor that stopped still counts as run: 1 failed, 10 deselected in 1.14s
+  FAILED tests/qb2/test_qt38_dead_man.py::test_any_hour_counts_and_a_run_with_warnings_counts_a_crash_does_not
+MUTANT a day is judged while it is still going: 1 failed, 10 deselected in 1.53s
+  FAILED tests/qb2/test_qt38_dead_man.py::test_a_day_is_judged_only_once_it_is_over_at_midnight_uk
+MUTANT the buy-back ignores HOLD-CASH: 1 failed, 212 deselected in 5.49s
+  FAILED tests/qb2/test_qt38_buy_back.py::test_hold_cash_refuses_it_until_his_words_clear_it
+MUTANT the buy-back ignores older missing sessions: 1 failed, 212 deselected in 5.41s
+  FAILED tests/qb2/test_qt38_buy_back.py::test_an_older_missing_session_waits_the_newest_one_may_be_missing
+MUTANT no margin before an open: 1 failed, 1 passed, 211 deselected in 9.08s
+  FAILED tests/qb2/test_qt38_buy_back.py::test_nothing_is_issued_in_the_minutes_before_an_open[50-0]
+MUTANT an urgent exit gets the buy-back too: 1 failed, 212 deselected in 3.31s
+  FAILED tests/qb2/test_qt38_buy_back.py::test_after_an_urgent_exit_it_does_nothing_and_r6_still_governs
+MUTANT the whole-pot rounding step: 1 failed, 201 passed, 11 deselected in 1.34s
+  FAILED tests/qb2/test_qt38_buy_back.py::test_a_whole_pot_buy_is_never_refused_by_a_rounding_step[6636.71]
+MUTANT today's unfinished bar taken as a close: 1 failed, 39 deselected in 1.15s
+  FAILED tests/qb2/test_qt30_price_check.py::test_a_bar_for_the_session_still_trading_is_never_taken_as_its_close
+MUTANT DONE_LINE written before the advisor ran: 1 failed, 11 deselected in 0.78s
+  FAILED tests/qb2/test_qt38_daily_run.py::test_an_advisor_that_stopped_is_not_a_run_but_the_page_is_still_pushed

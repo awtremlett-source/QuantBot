@@ -1015,7 +1015,8 @@ def test_an_account_check_with_no_reply_is_a_refusal_not_a_crash() -> None:
 
 MEASUREMENT_MODULES = ("qb2/data/census.py", "qb2/data/access.py",
                        "qb2/ingest/tickers.py", "qb2/tools/delay_count.py",
-                       "qb2/tools/status_push.py", "qb2/tools/record_now.py")
+                       "qb2/tools/status_push.py", "qb2/tools/record_now.py",
+                       "qb2/tools/daily_run.py")
 
 
 @pytest.mark.parametrize("module", MEASUREMENT_MODULES)

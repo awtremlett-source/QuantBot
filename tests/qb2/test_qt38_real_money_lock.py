@@ -111,5 +111,5 @@ def test_it_is_the_first_line_of_both_pages(shut: Path) -> None:
     from qb2.tools import status_push
     now = datetime(2026, 12, 21, 23, 0, tzinfo=timezone.utc)
     advisor = page.build(now, arm=None, days=[], suggestions=[], runs=[], shadows=[], status={})
-    status = status_push.build_status(shut / "manifest.jsonl", shut / "logs", now, clean_root=shut)
+    status = status_push.build_status(shut / "logs", now, clean_root=shut)
     assert [p.splitlines()[0] for p in (advisor, status)] == [real_money_go.OFF] * 2

@@ -19,7 +19,7 @@ from qb2.advisor import bot_pot, daily, state, weather_page
 from qb2.data import earnings_step
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEDULED = ("qb2.tools.record_now", "qb2.tools.status_push", "qb2.advisor.daily")
+SCHEDULED = ("qb2.tools.daily_run", "qb2.tools.record_now", "qb2.tools.status_push", "qb2.advisor.daily")
 RETIRED = (
     "qb2.advisor.bot_pot",
     "qb2.execution.sender",

@@ -324,10 +324,19 @@ def test_one_source_failing_never_stops_the_other_or_the_run(tmp_path: Path) -> 
     assert len(state.rows(tmp_path / "o.jsonl")) == 1 and any("backup feed failed (OSError" in x for x in said)
 
 
-def test_nothing_is_read_while_london_is_open(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(recorder, "market_is_open", lambda market, now: True)
+def test_trading_212s_live_price_is_not_read_while_london_is_open(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(recorder, "market_is_open", lambda market, now: True)          # QT-38: the 10:20 run
     close_feeds.gather(NOW, positions, print, fetch=fetch, path=tmp_path / "o.jsonl")
-    assert not (tmp_path / "o.jsonl").exists()
+    assert {r["kind"] for r in state.rows(tmp_path / "o.jsonl")} == {"backup"}
+
+
+def test_a_bar_for_the_session_still_trading_is_never_taken_as_its_close(tmp_path: Path) -> None:
+    """QT-38: at 10:20 UK the backup feed already shows today's bar, and today has no close yet."""
+    today = {"barData": {"priceBars": [{"close": "133.69", "tradeTime": "20261106000000"},
+                                       {"close": "135.00", "tradeTime": "20261109000000"}]}}
+    close_feeds.gather(datetime(2026, 11, 9, 10, 20, tzinfo=UTC), positions, print, path=tmp_path / "o.jsonl",
+                       fetch=lambda u: today if "bars" in u else fetch(u))
+    assert {(r["kind"], r["session"]) for r in state.rows(tmp_path / "o.jsonl")} == {("backup", "2026-11-06")}
 
 
 def test_the_recorders_hook_gathers_first_and_survives_a_fault(monkeypatch: pytest.MonkeyPatch) -> None:

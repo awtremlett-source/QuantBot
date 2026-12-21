@@ -1,9 +1,8 @@
-"""QT-29 F (QT-27/28 PROPOSE 5): research runners stay clear of the scheduled runs. Offline, a fake clock.
+"""QT-29 F (QT-27/28 PROPOSE 5): research runners stay clear of the scheduled run. Offline, a fake clock.
 
-``python -m qb2.tools.capped --clear-of-schedule -- <runner>`` waits before it starts until no recorder run
-is going and no scheduled start is due within 15 minutes: the recorder's :00 (07-20 UK) and the status
-push's :50 (08:50-21:50 UK) on weekdays, and v1's QuantBot-Daily 07:30 and -Monthly 07:45 on any day.
-Default OFF: the recorder itself runs through capped and must never wait for its own run.
+``python -m qb2.tools.capped --clear-of-schedule -- <runner>`` waits before it starts until no run is going
+and the one scheduled start (10:20 UK on weekdays since QT-38, P26) is not due within 15 minutes.
+Default OFF: the daily run itself goes through capped and must never wait for its own run.
 """
 
 from __future__ import annotations
@@ -18,7 +17,7 @@ import pytest
 from qb2.tools import capped, run_window
 
 UK = ZoneInfo("Europe/London")
-THU = datetime(2026, 10, 29, 8, 40, tzinfo=UK)                  # the 08:50 push is 10 minutes away
+THU = datetime(2026, 10, 29, 10, 10, tzinfo=UK)                 # the 10:20 run is 10 minutes away
 
 
 class Clock:
@@ -44,19 +43,24 @@ def log_dir(tmp: Path, *starts: datetime) -> Path:
 
 
 @pytest.mark.parametrize(("at", "why"), [
-    (datetime(2026, 10, 29, 8, 40, tzinfo=UK), "08:50 UK"),     # the status push
-    (datetime(2026, 10, 29, 19, 50, tzinfo=UK), "19:50 UK"),    # the push, then 20:00's top-up run
-    (datetime(2026, 10, 31, 7, 20, tzinfo=UK), "07:30 UK"),     # Saturday: v1's daily task still runs
+    (datetime(2026, 10, 29, 10, 10, tzinfo=UK), "10:20 UK"),
+    (datetime(2026, 7, 1, 10, 5, tzinfo=UK), "10:20 UK"),       # summer time: 10:20 on the wall clock still
 ])
 def test_a_scheduled_start_within_15_minutes_holds_heavy_work(tmp_path: Path, at: datetime, why: str) -> None:
-    logs = log_dir(tmp_path, at.replace(minute=0))
+    logs = log_dir(tmp_path)
     assert why in str(run_window.busy(at, logs, run_window.MARGIN))
     assert run_window.busy(at, logs) is None                    # without the margin: as before
-    assert run_window.busy(at.replace(minute=at.minute - 15) + timedelta(minutes=-1), logs, run_window.MARGIN) is None
+    assert run_window.busy(at - timedelta(minutes=15), logs, run_window.MARGIN) is None
+
+
+def test_a_weekend_and_the_retired_tasks_times_hold_nothing(tmp_path: Path) -> None:
+    for at in (datetime(2026, 10, 31, 10, 10, tzinfo=UK), datetime(2026, 10, 29, 7, 20, tzinfo=UK),
+               datetime(2026, 10, 29, 8, 40, tzinfo=UK)):       # Saturday; v1's 07:30; the hourly push's 08:50
+        assert run_window.busy(at, log_dir(tmp_path), run_window.MARGIN) is None
 
 
 def test_with_the_flag_the_runner_starts_only_once_clear(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    clock, logs = Clock(THU), log_dir(tmp_path, THU.replace(minute=0))
+    clock, logs = Clock(THU), log_dir(tmp_path)
     started: list[tuple[datetime, list[str]]] = []
 
     def launch(cmd: Sequence[str], **_: object) -> int:
@@ -70,12 +74,12 @@ def test_with_the_flag_the_runner_starts_only_once_clear(tmp_path: Path, monkeyp
         return run_window.wait_clear(now=clock, sleep=clock.sleep, log_dir=logs, say=lambda s: None,
                                      margin=kw["margin"])              # type: ignore[arg-type]
 
-    # 08:50's push, then 09:00's recorder run (its log, below, shows it started and finished): clear after 09:00
-    (logs / "run-2026-10-29T090000.log").write_text("==== run started 2026-10-29T09:00:00+00:00\n"
+    # 10:20's run (its log, below, shows it started and finished): clear once 10:20 has passed
+    (logs / "run-2026-10-29T102000.log").write_text("==== run started 2026-10-29T10:20:00+00:00\n"
                                                     "==== run finished exit=0\n", encoding="utf-8")
     assert capped.main(["--clear-of-schedule", "--", "python", "-m", "qb2.research.cm_run"], wait=wait) == 0
     when, cmd = started[0]
-    assert cmd == ["python", "-m", "qb2.research.cm_run"] and when >= datetime(2026, 10, 29, 9, 0, tzinfo=UK)
+    assert cmd == ["python", "-m", "qb2.research.cm_run"] and when >= datetime(2026, 10, 29, 10, 20, tzinfo=UK)
     assert run_window.busy(when, logs, run_window.MARGIN) is None and clock.slept > 0
 
 

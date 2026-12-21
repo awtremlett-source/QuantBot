@@ -17,7 +17,7 @@ import pytest
 from qb2.tools import quiet
 
 ROOT = Path(__file__).resolve().parents[2]
-ENTRY = ("qb2.tools.record_now", "qb2.tools.status_push")          # QB2-Recorder, QB2-StatusPush
+ENTRY = ("qb2.tools.daily_run",)                                   # QB2-Recorder, the one task (P26)
 SPAWN = {"run", "Popen", "call", "check_call", "check_output"}
 EXTRA = ("qb2/tools/work_door.py",)                                  # the commit hook: named by the box too
 KNOWN = {"qb2/tools/quiet.py:run", "qb2/tools/capped.py:launch", "qb2/tools/governor.py:run_capped", "qb2/tools/status_push.py:_run_git",
@@ -30,7 +30,7 @@ def _file(module: str) -> Path | None:
 
 
 def scheduled_modules() -> list[str]:
-    """Every qb2 module the two scheduled entry points can import, lazily or not (AST, no import)."""
+    """Every qb2 module the scheduled entry point can import, lazily or not (AST, no import)."""
     seen: dict[str, Path] = {}
     todo = list(ENTRY)
     while todo:

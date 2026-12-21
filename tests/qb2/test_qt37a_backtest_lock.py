@@ -28,7 +28,7 @@ RUNNERS = ("adv0_describe", "advisor_drills", "advisor_run", "brake_report", "cm
            "s6_run", "stop_description")
 FIREWALL_DOORS = ("load", "score")
 # The daily forward work: what the scheduled runs start, and what they reach.
-FORWARD = ("qb2.tools.record_now", "qb2.tools.status_push", "qb2.advisor.daily",
+FORWARD = ("qb2.tools.daily_run", "qb2.tools.record_now", "qb2.tools.status_push", "qb2.advisor.daily",
            "qb2.advisor.shadow", "qb2.advisor.weather_page")
 
 

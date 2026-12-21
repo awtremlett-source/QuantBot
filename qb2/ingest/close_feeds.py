@@ -1,11 +1,12 @@
-"""P22's second prices, gathered once per recorder run while London is shut (QT-30). Read-only.
+"""P22's second prices, gathered once per daily run (QT-30; QT-38: at 10:20 UK London is open). Read-only.
 
 Two sources for the two funds whose closes drive a stop, appended to
 data/qb2/price_check/observations.jsonl with the moment each was fetched (rows carry their knowable
 time); qb2/advisor/price_check.py is the only reader and decides which read counts for which session.
-* Trading 212's ``currentPrice``, GET only, read key only -- it prices only what we hold.
+* Trading 212's ``currentPrice``, GET only, read key only -- it prices only what we hold, and only while
+  London is shut: in the session it is a live price, not a close.
 * CNBC's daily bars, the free backup (independent of Yahoo; proven 68 of 68 sessions to the penny on
-  2026-11-09). Its currency is read from CNBC's own quote and every price is stored in pounds.
+  2026-11-09), only for sessions London has already closed. Its currency is read from CNBC's own quote and every price is stored in pounds.
 Nothing here may stop or fail the recorder: every error is said in the run log and skipped.
 """
 
@@ -90,12 +91,13 @@ def t212_rows(read: Read, stamp: str) -> list[dict[str, Any]]:
 def backup_rows(now: datetime, fetch: Fetch, known: set[tuple[str, str, float]], stamp: str) -> list[dict[str, Any]]:
     """New or corrected closes only; a price that cannot be put in pounds is left out."""
     span = {"start": f"{now - timedelta(days=DAYS_BACK):%Y%m%d}000000", "end": f"{now + timedelta(days=1):%Y%m%d}000000"}
+    from qb2.data import clean_step            # clean_step -> earnings_step -> ... -> the ingest modules
     out = []
     for ticker, _, symbol in NAMES:
         currency = quote_currency(fetch(QUOTE.format(symbol=symbol)), symbol)
         for day, raw in sorted(closes_of(fetch(BARS.format(symbol=symbol, **span))).items()):
             pounds = xcheck.to_quote(raw, currency, "GBP")
-            if pounds is not None and (ticker, day.isoformat(), pounds) not in known:
+            if clean_step.closed(universe.LONDON, day, now) and pounds is not None and (ticker, day.isoformat(), pounds) not in known:
                 out.append({"kind": "backup", "ticker": ticker, "session": day.isoformat(), "close": pounds,
                             "currency": "GBP", "source": SOURCE, "fetched_at": stamp})
     return out
@@ -103,14 +105,14 @@ def backup_rows(now: datetime, fetch: Fetch, known: set[tuple[str, str, float]],
 
 def gather(now: datetime, read: Read, say: Say, *, fetch: Fetch = get_json, path: Path | None = None) -> None:
     """Both sources, each on its own: one failing never stops the other or the recorder."""
-    if recorder.market_is_open(universe.LONDON, now):
-        say("  Price check: London is open, no close to read")
-        return
+    trading = recorder.market_is_open(universe.LONDON, now)
+    if trading:
+        say("  Price check: London is open, so only the backup feed's closes of finished sessions are read")
     target, stamp = path or FILE, now.astimezone(timezone.utc).isoformat(timespec="seconds")
     sources: tuple[tuple[str, Callable[[], list[dict[str, Any]]]], ...] = (
         ("Trading 212", lambda: t212_rows(read, stamp)),
         ("backup feed", lambda: backup_rows(now, fetch, _known(target), stamp)))
-    for name, rows_of in sources:
+    for name, rows_of in sources[1:] if trading else sources:
         try:
             rows = rows_of()
             _append(target, rows)

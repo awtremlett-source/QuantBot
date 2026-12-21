@@ -76,4 +76,4 @@ def test_this_weeks_clock_judges_monday_at_1959_and_2000_uk() -> None:
 
 
 def test_the_last_trigger_is_the_one_record_now_catches_up_on() -> None:
-    assert record_now.LAST_RUN_HOUR_LOCAL == run_times.HOURS[-1] == 20
+    assert record_now.LAST_RUN_HOUR_LOCAL == run_times.LAST_HOUR == 20

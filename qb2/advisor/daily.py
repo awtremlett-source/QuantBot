@@ -8,17 +8,15 @@ than one new session): every open stop checked on the newest final close, logged
    b. the stop while held: a close at or below it -> URGENT-EXIT, a SELL suggestion and an alert,
       never a sale (P1); else raised to max(old, close x (1 - f));
    c. the record: the as-if value (scorecard), the brake measured on it, one line in days.jsonl;
-   d. the re-buy (R6) while out after an exit: L = the lowest close from the exit's fill session
-      on; a close >= L x 1.10 -> BUY again, re-checked daily while the signal holds; refused while
-      the advisor pot's brake is on, and the page then says it waits behind the brake.
-   f = 15%; 10% when unsettled: the brake on before the day, or VIX's close before it above 30, or
-   none within 5 days. e. An exit at d's CLOSE (P25 switch-off, dead-man: cash.py, deadman.py) acts after
-   d's stop check, closing the stop; HOLD-CASH refuses every BUY (engine.issue). 3. The shadows' new days.
-   4. The weekly review: the first run on a Friday once the store holds the session before it; a later run
-   catches it up and says so; an older Friday with no review: MISSED. 5. The reconciliation and the page.
-A newest final close older than the last finished session: the stop UNCHECKED, said so; RED (loud)
-only once the top-up is overdue (clean_step.due_by: 10:00 UK next weekday) -- never every evening.
-A session VWRL's store lacks though a later one has: a SKIPPED row, named UNCHECKED (skips.py, QT-26 C).
+   d. the re-buy (R6), after an URGENT-EXIT only: L = the lowest close from the exit's fill session on; a
+      close >= L x 1.10 -> BUY again, re-checked daily; refused while the advisor pot's brake is on.
+   f = 15%; 10% when unsettled: the brake on before the day, or VIX's close before it above 30, or none
+   within 5 days. e. An exit at d's CLOSE (switch-off, dead-man: cash.py, deadman.py) acts after d's stop
+   check. 3. The shadows' new days. 4. The weekly review: the first run on a Friday once the store holds the
+   session before it; a later run catches it up and says so; an older Friday with no review: MISSED. Then
+   the way back after a switch-off or dead-man exit (P26, buy_back.py). 5. The reconciliation and the page.
+A newest final close older than the last finished session: the stop UNCHECKED, said so; RED (loud) only once
+the top-up is overdue (clean_step.due_by). A session VWRL lacks though a later one has: SKIPPED (skips.py).
 CLI: python -m qb2.advisor.daily [--arm]   (inside the cap: python -m qb2.tools.capped -- ...)
 """
 
@@ -33,7 +31,7 @@ from typing import Any
 
 import pandas as pd
 
-from qb2.advisor import cash, deadman, engine, held_back, live, page, price_check, scorecard, shadow, skips, state
+from qb2.advisor import buy_back, cash, deadman, engine, held_back, live, page, price_check, scorecard, shadow, skips, state
 from qb2.data import clean_step, universe
 from qb2.execution.safety import ADVISOR, Blocked
 from qb2.guard import brakes, stops
@@ -119,10 +117,10 @@ def run(now: datetime, paths: state.Paths, *, clean_root: Path | None = None,
                                               + check.flag))
             elif check.may_raise:                                          # P22: only on a CONFIRMED close
                 ledger.trail(held.position_id, close, None, unsettled=uns, reason=f"close of {d}")
-        elif held is None and fills and fills[-1].side == scorecard.SELL:   # d. the re-buy watch
+        elif held is None and fills and engine.after_exit(paths):   # d. the re-buy watch
             since = sessions.index(fills[-1].session)
             low = float(bars["close"].iloc[since:k + 1].min())
-            if advisor_rules.rebuy_signal(close, low) and engine.pending(paths) != scorecard.BUY:   # R6
+            if advisor_rules.rebuy_signal(close, low):   # R6
                 engine.issue(paths, ctx, action=scorecard.BUY, kind="re-buy", now=now,
                              stop=engine.preview(close, uns),
                              reason=(f"Buy VWRL back: since the exit on {fills[-1].session} its lowest "
@@ -137,6 +135,8 @@ def run(now: datetime, paths: state.Paths, *, clean_root: Path | None = None,
     if shadows and todo:
         shadows_for(paths, todo, arm, through, clean_root)
     lines += weekly(paths, now, arm, through, ledger, brake_log, clean_root, first_review)
+    lines += buy_back.step(paths, now, bars, sessions, lse_sessions(arm, last_finished(now)),        # P26.6
+                           lambda b: unsettled_on(through + timedelta(days=1), b, through, clean_root)[0])
     fresh = scorecard.record(bars, sessions, scorecard.as_if(cash.book(paths), sessions),
                              income, instrument)
     red = scorecard.reconcile([r for r in written if not skips.is_skip(r)], fresh)
@@ -218,7 +218,7 @@ def today_line(now: datetime, paths: state.Paths, ledger: stops.Ledger, bars: pd
 
 def write_page(now: datetime, paths: state.Paths, arm: date, lines: Sequence[str]) -> None:
     status = {"line": next((x for x in reversed(lines) if x.startswith(("holding", "in cash"))), "no line"),
-              "warnings": [x for x in lines if x.startswith(("UNCHECKED", "SKIPPED", "RED", "the weekly", "dead-man"))] + price_check.page_lines(paths, engine.TICKER),
+              "warnings": [x for x in lines if x.startswith(("UNCHECKED", "SKIPPED", "RED", "the weekly", "dead-man", "paper buy"))] + price_check.page_lines(paths, engine.TICKER),
               "reconciled": "OK" if "reconciled: OK" in lines else "RED"}
     text = page.build(now, arm=arm, days=state.rows(paths.log("days")),
                       suggestions=state.rows(paths.log("suggestions")), runs=state.rows(paths.log("runs")),

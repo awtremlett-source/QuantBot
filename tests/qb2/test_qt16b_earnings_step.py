@@ -100,7 +100,5 @@ def test_the_daily_top_up_runs_first_then_earnings(monkeypatch: pytest.MonkeyPat
 
 def test_the_status_page_carries_the_earnings_line(tmp_path: Path) -> None:
     _run(tmp_path, MONDAY_NIGHT, _Provider())
-    manifest = tmp_path / "manifest.jsonl"
-    manifest.write_text("", encoding="utf-8")
-    text = status_push.build_status(manifest, tmp_path, MONDAY_NIGHT, clean_root=tmp_path)
+    text = status_push.build_status(tmp_path, MONDAY_NIGHT, clean_root=tmp_path)
     assert "- Earnings: fresh to 2026-10-12 · coverage 100.0% · OK" in text

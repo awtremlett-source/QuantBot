@@ -58,7 +58,7 @@ def build(now: datetime, *, arm: date | None, days: Sequence[Mapping[str, Any]],
                 str(s["reason"]), ""]
     else:
         out += ["No weekly review yet.", ""]
-    urgent = [s for s in suggestions if s.get("kind") in ("urgent-exit", "re-buy")][-3:]
+    urgent = [s for s in suggestions if s.get("kind") in ("urgent-exit", "re-buy", "switch-on", "after-dead-man")][-3:]
     if urgent:
         out += ["## Alerts", ""] + [f"- {s['at'][:10]}: **{s['action']}** — {s['reason']}"
                                     + ("" if s.get("allowed") else " (REFUSED: "

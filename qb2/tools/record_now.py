@@ -1,4 +1,4 @@
-"""Run the recorder once. This is what the scheduled task calls.
+"""Run the recorder once, BY HAND: no longer scheduled (P26, QT-38 -- daily_run.py is the one run a day).
 
 Two jobs, deliberately separated, because mixing them is what broke it:
 

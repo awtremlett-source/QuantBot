@@ -1,6 +1,6 @@
 """QT-23 D: the advisor's jobs ride the existing after-hours step, inside the cap, loud when broken.
 
-* The scheduled entry points (QB2-Recorder -> record_now, QB2-StatusPush -> status_push) start
+* The entry points (QB2-Recorder -> daily_run since QT-38; record_now and status_push by hand) start
   Python directly, so each first re-runs itself through qb2.tools.capped when outside the cap --
   everything QuantBot runs stays inside it (operator, 2026-10-20) -- and never loops.
 * earnings_step.after_daily runs the advisor after the daily top-up and earnings. A STOP, a RED or
@@ -58,7 +58,7 @@ def test_started_by_the_launcher_but_not_inside_is_refused_never_a_loop(
                             run=lambda *a, **k: pytest.fail("looped"))
 
 
-@pytest.mark.parametrize("module", ["qb2/tools/record_now.py", "qb2/tools/status_push.py"])
+@pytest.mark.parametrize("module", ["qb2/tools/daily_run.py", "qb2/tools/record_now.py", "qb2/tools/status_push.py"])
 def test_each_scheduled_entry_point_wraps_itself_first(module: str) -> None:
     tree = ast.parse((ROOT / module).read_text(encoding="utf-8"))
     main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")

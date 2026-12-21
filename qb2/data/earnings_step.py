@@ -108,6 +108,10 @@ def after_daily(now: datetime, *, clean_root: Path | None = None, digest_dir: Pa
     return f"{daily} · {line} · {told}{_digest(now, line, digest_dir)}"
 
 
+class RedLines(RuntimeError):
+    """The advisor's job DID complete, and a line of it is RED: loud, but not a stopped advisor (QT-38)."""
+
+
 def _advisor(now: datetime, clean_root: Path | None) -> str:
     if clean_root is not None:
         return "Advisor: not run against a test store"
@@ -129,9 +133,10 @@ def advise(now: datetime, clean_root: Path | None, paths: Any) -> str:
         raise RuntimeError(f"advisor refused: {why}") from None
     except Blocked as why:
         raise RuntimeError(f"ADVISOR STOPPED: {why}") from why
-    if loud := [x for x in lines if x.startswith("RED")]:
-        raise RuntimeError("advisor: " + "; ".join(loud))
-    return "Advisor: " + " · ".join(lines) + " · " + weather_page.step(now, clean_root, paths)
+    told = "Advisor: " + " · ".join(lines) + " · " + weather_page.step(now, clean_root, paths)
+    if any(x.startswith("RED") for x in lines):
+        raise RedLines(told)
+    return told
 
 
 def _digest(now: datetime, line: str, digest_dir: Path | None = None) -> str:

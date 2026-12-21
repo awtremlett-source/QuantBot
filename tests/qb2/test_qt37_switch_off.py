@@ -1,4 +1,5 @@
-"""QT-37 (P25): the paper money comes out -- a sale at a close, HOLD-CASH, the dead-man switch.
+"""QT-37 (P25): the paper money comes out -- a sale at a close, and HOLD-CASH. The dead-man switch's tests are
+in test_qt38_dead_man.py (P26.5 replaced the one-day rule); the way back's in test_qt38_buy_back.py.
 
 His words (Fri 4 Dec 2026, UK): 23:31 "That being said, if the checker goes offline, its best if we take
 out the paper trades we put in." 23:32 "well yes? just for that we are turning everything off for the
@@ -9,16 +10,16 @@ docs/reports/QT-37_redfirst_B.txt (no code, then planted mutants).
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from qb2.advisor import cash, daily, deadman, engine, scorecard, state
-from qb2.execution.safety import Blocked
-from qb2.guard import stops
-from qb2.tools import clear_pause, record_now
+from qb2.advisor import cash, daily, engine, scorecard, state
+from qb2.execution.safety import ADVISOR, Blocked
+from qb2.guard import brakes, stops
+from qb2.tools import clear_pause
 from tests.qb2.test_qt23_advisor import CLOSES, DAYS, OPENS, VWRL, WEEK, _ctx, _run, at, frame
 
 UTC = timezone.utc
@@ -68,23 +69,34 @@ def _switch_off(paths: state.Paths, closes: list[float], session: int, now: date
 
 
 def test_hold_cash_stops_r6_and_clearing_restores_it(tmp_path: Path) -> None:
-    closes = [100.0, 100.0, 100.0, 95.0, 99.0, 104.6, 105.0, 106.0]
-    paths = _bought(tmp_path, closes, 2)
-    _switch_off(paths, closes[:4], 3, at(DAYS[3], 20))                   # sold at Thursday's close, 95
-    lines = _run(tmp_path, closes[:7], DAYS[6], at(DAYS[6], 19))
-    assert daily.advisor_stop(stops.Ledger(paths.stops)) is None         # the stop closed at that close
-    days = {r["session"]: r for r in state.rows(paths.log("days"))}
-    assert days[str(DAYS[3])]["held"] and not days[str(DAYS[4])]["held"]
-    assert days[str(DAYS[3])]["value_1x"] == days[str(DAYS[6])]["value_1x"]     # cash at 0%
+    """R6 speaks only after an urgent exit (P26.6), so the way out here is a crossed stop."""
+    closes = [100.0, 100.0, 100.0, 85.0, 85.0, 94.0, 95.0, 96.0]
+    paths = _bought(tmp_path, closes, 3)                                 # 85.0 <= the 85.0 stop: URGENT-EXIT
+    assert engine.after_exit(paths)
+    cash.set_hold(paths, words=WORDS, reason=cash.P25, off_since="Mon 7 Dec", now=at(DAYS[3], 20))
+    _run(tmp_path, closes[:7], DAYS[6], at(DAYS[6], 19))
+    assert daily.advisor_stop(stops.Ledger(paths.stops)) is None         # sold as if at the next open
     rebuy = [s for s in state.rows(paths.log("suggestions")) if s["kind"] == "re-buy"]
-    assert rebuy and not any(s["allowed"] for s in rebuy)               # 104.6 >= 95 x 1.10: R6 refused
-    assert "HOLD-CASH" in rebuy[0]["refusals"][-1]
-    assert "reconciled: OK" in lines and "HOLD-CASH" in paths.page.read_text(encoding="utf-8")
+    assert rebuy and not any(s["allowed"] for s in rebuy)                # 94 >= 85 x 1.10: R6 refused
+    assert "HOLD-CASH" in rebuy[0]["refusals"][-1] and "HOLD-CASH" in paths.page.read_text(encoding="utf-8")
+    brakes.Brakes(paths.brakes).clear_pause("test", at(DAYS[6], 20), ADVISOR, after_exit=True)     # its own rule
     assert clear_pause.main(["--hold-cash", "--words", "GO: buy back"], advisor=paths) == 0
-    _run(tmp_path, closes, DAYS[7], at(DAYS[7], 19))                    # 106 >= 104.5: R6 fires again
+    _run(tmp_path, closes, DAYS[7], at(DAYS[7], 19))                    # 96 >= 93.5: R6 fires again
     allowed = [s for s in state.rows(paths.log("suggestions")) if s["kind"] == "re-buy" and s["allowed"]]
     assert [s["session"] for s in allowed] == [str(DAYS[7])]
     assert state.rows(cash.holds(paths))[-1]["words"] == "GO: buy back"
+
+
+def test_paper_money_earns_nothing_and_its_days_reconcile(tmp_path: Path) -> None:
+    closes = [100.0, 100.0, 100.0, 95.0, 99.0, 104.6, 105.0]
+    paths = _bought(tmp_path, closes, 2)
+    _switch_off(paths, closes[:4], 3, at(DAYS[3], 20))                   # sold at Thursday's close, 95
+    lines = _run(tmp_path, closes, DAYS[6], at(DAYS[6], 19))
+    assert daily.advisor_stop(stops.Ledger(paths.stops)) is None         # the stop closed at that close
+    days = {r["session"]: r for r in state.rows(paths.log("days"))}
+    assert days[str(DAYS[3])]["held"] and not days[str(DAYS[4])]["held"]
+    assert days[str(DAYS[3])]["value_1x"] == days[str(DAYS[6])]["value_1x"]     # 0%
+    assert "reconciled: OK" in lines
 
 
 def test_hold_cash_refuses_every_buy_at_the_one_door_the_weekly_review_too(tmp_path: Path) -> None:
@@ -118,83 +130,3 @@ def test_switch_off_refuses_an_unconfirmed_missing_written_or_repeated_close(tmp
     cash.switch_off(paths, DAYS[3], confirmed={DAYS[3]: "CONFIRMED"}, **kw)      # type: ignore[arg-type]
     with pytest.raises(Blocked):                                         # never twice; and now in cash
         cash.switch_off(paths, DAYS[3], confirmed={DAYS[3]: "CONFIRMED"}, **kw)  # type: ignore[arg-type]
-
-
-# --------------------------------------------------------------------- the dead-man (E)
-
-def _log(folder: Path, started: datetime, code: int | None) -> None:
-    folder.mkdir(parents=True, exist_ok=True)
-    end = "" if code is None else f"==== run finished exit={code} at {started + timedelta(minutes=5)}\n"
-    (folder / f"run-{started:%Y-%m-%dT%H%M%S}.log").write_text(
-        f"==== run started {started.isoformat(timespec='seconds')}\n  ...\n{end}", encoding="utf-8")
-
-
-def _deadman(tmp: Path, monkeypatch: pytest.MonkeyPatch, *, ran: list[int], arm: bool = True,
-             hold: bool = False) -> state.Paths:
-    """Bought Tuesday; armed Tuesday night; runs on the DAYS indexed by ``ran``; daily through Wednesday,
-    then the evening of the next Monday (DAYS[5]) through Monday's close."""
-    closes = [100.0, 100.0, 100.0, 96.0, 95.0, 99.0, 104.6, 105.0]
-    monkeypatch.setattr(deadman, "RUNS", tmp / "runs")
-    monkeypatch.setattr(deadman, "_confirmed", lambda paths: lambda s, close: True)
-    for i in ran:
-        _log(tmp / "runs", at(DAYS[i], 10), 0)
-    paths = _bought(tmp, closes, 2)
-    if arm:
-        deadman.arm(paths, at(DAYS[1], 21), "test")
-    if hold:
-        cash.set_hold(paths, words=WORDS, reason=cash.P25, off_since="test", now=at(DAYS[1], 22))
-    _run(tmp, closes[:6], DAYS[5], at(DAYS[5], 19))
-    _run(tmp, closes, DAYS[7], at(DAYS[7], 19))
-    return paths
-
-
-def test_a_missed_weekday_exits_to_cash_at_the_next_confirmed_close(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    paths = _deadman(tmp_path, monkeypatch, ran=[2, 4, 5])               # Thursday DAYS[3]: no run at all
-    out = state.rows(cash.exits(paths))
-    assert [(r["close_of"], r["reason"], r["kind"]) for r in out] == [(str(DAYS[4]), f"dead-man: missed {DAYS[3]}", "dead-man")]
-    days = {r["session"]: r for r in state.rows(paths.log("days"))}
-    assert days[str(DAYS[4])]["held"] and not days[str(DAYS[5])]["held"]
-    rebuy = [s for s in state.rows(paths.log("suggestions")) if s["kind"] == "re-buy" and s["allowed"]]
-    assert [s["session"] for s in rebuy] == [str(DAYS[6])]               # 104.6 >= 95 x 1.10: the normal rule
-
-
-def test_a_failed_or_unfinished_run_is_no_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _log(tmp_path / "runs", at(DAYS[3], 9), 1)
-    _log(tmp_path / "runs", at(DAYS[3], 11), None)
-    paths = _deadman(tmp_path, monkeypatch, ran=[2, 4, 5])
-    assert [r["close_of"] for r in state.rows(cash.exits(paths))] == [str(DAYS[4])]
-
-
-def test_the_weekend_is_never_missed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    paths = _deadman(tmp_path, monkeypatch, ran=[2, 3, 4, 5, 6, 7])
-    assert not cash.exits(paths).is_file()
-
-
-def test_disarmed_nothing_happens(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    paths = _deadman(tmp_path, monkeypatch, ran=[2], arm=False)
-    assert not cash.exits(paths).is_file() and deadman.armed(paths) is None
-
-
-def test_hold_cash_means_no_buy_back_after_a_dead_man_exit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    paths = _deadman(tmp_path, monkeypatch, ran=[2, 4, 5], hold=True)
-    assert [r["close_of"] for r in state.rows(cash.exits(paths))] == [str(DAYS[4])]
-    rebuy = [s for s in state.rows(paths.log("suggestions")) if s["kind"] == "re-buy"]
-    assert rebuy and not any(s["allowed"] for s in rebuy)
-
-
-def test_uk_and_us_market_holidays_are_never_missed() -> None:
-    assert not deadman.working_day(date(2025, 4, 18))                   # Good Friday: both shut
-    assert not deadman.working_day(date(2025, 4, 21))                   # Easter Monday: London shut
-    assert not deadman.working_day(date(2025, 1, 20))                   # Martin Luther King Day: New York shut
-    assert deadman.working_day(date(2025, 4, 22))
-    since, now = datetime(2025, 4, 17, 21, tzinfo=UTC), datetime(2025, 4, 22, 6, tzinfo=UTC)
-    assert deadman.missed(now, since, set()) == []                      # Fri, Sat, Sun, Mon: none counts
-
-
-def test_only_whole_days_after_arming_inside_the_log_rotation_count() -> None:
-    assert deadman.RUNS == record_now.LOG_DIR
-    assert deadman.LOOKBACK_DAYS < record_now.LOG_KEEP_DAYS
-    since, now = datetime(2025, 3, 4, 9, tzinfo=UTC), datetime(2025, 3, 6, 19, 59, tzinfo=UTC)
-    assert deadman.missed(now, since, set()) == [date(2025, 3, 5)]      # Tue began before; Thu not over
-    long_ago = datetime(2025, 1, 6, 9, tzinfo=UTC)
-    assert min(deadman.missed(now, long_ago, set())) >= (now - timedelta(days=deadman.LOOKBACK_DAYS)).date()

@@ -26,7 +26,7 @@ from qb2.data import access, clean_step, universe
 from qb2.execution import safety, sender, xcheck
 from qb2.execution.sender import OrderRequest
 from qb2.ingest import fresh_run, recorder, t212_fresh, xcheck_shadow
-from qb2.tools import record_now, sample_delay, status_push
+from qb2.tools import record_now, sample_delay
 
 LSE_BP = dict(quote_currency="GBX", broker_currency="GBX", our_currency="GBP",
               our_age_seconds=60.0)
@@ -262,18 +262,6 @@ def test_pending_days_are_measured_once_and_only_when_clean(tmp_path: Path) -> N
     line = t212_fresh.status_line(out)
     assert line.startswith("T212 London freshness: 1 counted / 1 sessions · median 15 min")
     assert "UNVERIFIED" in line
-
-
-def test_the_status_page_carries_both_s4_lines(tmp_path: Path) -> None:
-    xcheck_shadow.log([_rate("BPl_EQ", 586.0, 5.86), _rate("Xl_EQ", 100.0, 1.006)],
-                      T0, tmp_path / "x")
-    text = status_push.build_status(tmp_path / "none.jsonl", tmp_path, T0,
-                                    clean_root=tmp_path,
-                                    fresh_samples=tmp_path / "s.jsonl",
-                                    xcheck_folder=tmp_path / "x")
-    assert "- T212 London freshness: 0 counted / 0 sessions · median — min" in text
-    assert "- Cross-check (shadow): warn 0 · block 0 · stop 0" in text or \
-        "- Cross-check (shadow): warn 1 · block 0 · stop 0" in text
 
 
 # ------------------------------------------- the order inside a run (A1, A3) --

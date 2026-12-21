@@ -16,6 +16,7 @@ Nothing here can trade: qb2/advisor imports no order path (wall: tests/qb2/test_
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from typing import Any
@@ -43,8 +44,13 @@ class Context:
 
 
 def pot_view(value_gbp: float) -> pots.View:
-    """The as-if account: the advisor pot is 70% of it (P2), so a whole-pot buy sits at its limit."""
-    return pots.View(account_total_gbp=value_gbp / pots.SHARE[ADVISOR])
+    """The as-if account: the advisor pot is 70% of it (P2), so a whole-pot buy sits at its limit. The
+    division rounds: for about 1 value in 9, 70% of it fell a hair under the pot and the whole-pot buy was
+    refused for ever (QT-38). The account is nudged up by single rounding steps until it is not."""
+    total = value_gbp / pots.SHARE[ADVISOR]
+    while pots.SHARE[ADVISOR] * total < value_gbp:
+        total = math.nextafter(total, math.inf)
+    return pots.View(account_total_gbp=total)
 
 
 def issue(paths: state.Paths, ctx: Context, *, action: str, kind: str, reason: str,

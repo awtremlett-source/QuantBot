@@ -1,32 +1,19 @@
-"""Did today's recorder runs start when the triggers say? (QT-13b)
+"""Did today's daily run start? (PLAN_V3 P26.3, QT-38; before it, QT-13b's hourly triggers.)
 
-Since QT-13-GO, QB2-Recorder has 14 fixed triggers, 07:00 ... 20:00 UK, Mon-Fri,
-with no repetition. So the rule for the status page is plain:
+QB2-Recorder has ONE start: 10:20 UK, Mon-Fri; Windows makes up a missed one when the PC is next turned on,
+so any start time is right. A weekday with none yet is said, never RED: the dead-man switch (deadman.py) is
+what judges a missed day, once it is over. The status push is the run's own last step.
 
-* every run should start on the hour (within ON_TIME);
-* ONE late run is expected after a switch-on: Windows makes up the missed start
-  once ("run as soon as possible after a missed start"). It is named as such;
-* the same off-hour minute twice is DRIFT -- the QT-13 fault, where repetition
-  re-based on a catch-up and every run landed at :53. That must not come back;
-* an hour whose run never started is listed, so a missing :00 run is visible.
+QT-25 C: :func:`catchup_due` -- when a session's 5-minute bars were due from the hourly recorder. Only
+record_now's by-hand path (clean_step) still asks; nothing scheduled does.
 
-QT-16: the status task's own record. QB2-StatusPush now has 14 fixed triggers at
-:50 (08:50 ... 21:50 UK, Mon-Fri), like the recorder; on 12 Oct its one repeating
-trigger skipped 18:50 and 19:50 with the PC awake, and nothing said so. A :50 slot
-with a recorder run on BOTH sides of it (the PC was awake) and no push near it is
-named as MISSED.
-
-QT-25 C: :func:`catchup_due` -- when a session's 5-minute bars arrive, so the clean step judges
-them only once their catch-up run is due (record_now.should_catch_up's two ways in).
-
-Reads the run logs' first lines and push.log only. Never writes, never takes a lock.
+Reads the run logs' first lines only. Never writes, never takes a lock.
 """
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Sequence
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -34,21 +21,17 @@ import exchange_calendars as xcals  # type: ignore[import-untyped]
 import pandas as pd
 
 UK = ZoneInfo("Europe/London")
-HOURS = range(7, 21)                       # the 14 fixed triggers, UK wall clock
-ON_TIME_MINUTES = 5                        # a wake from sleep can take a minute
-GRACE = timedelta(minutes=20)              # a slot is judged once its run is due
-PUSH_SLOTS = [time(h, 50) for h in range(8, 22)]   # QB2-StatusPush's 14 fixed triggers
-PUSH_NEAR = timedelta(minutes=10)
+RUN_AT = time(10, 20)                      # QB2-Recorder's one weekday trigger, UK wall clock
+LAST_HOUR = 20                             # record_now's by-hand evening rule (LAST_RUN_HOUR_LOCAL)
 
 
 def catchup_due(day: date) -> datetime:
-    """When ``day``'s 5m catch-up runs (UK): on the day's last trigger (HOURS[-1] =
-    record_now.LAST_RUN_HOUR_LOCAL) or on any run once both markets have shut, whichever is
-    first -- each close on its exchange's own clock, so a clock change on one side moves it."""
+    """When ``day``'s 5m catch-up runs (UK): at LAST_HOUR or on any run once both markets have shut,
+    whichever is first -- each close on its exchange's own clock, so a clock change on one side moves it."""
     stamp = pd.Timestamp(day)
     closes = [c.session_close(stamp) for c in map(xcals.get_calendar, ("XLON", "XNYS"))
               if c.is_session(stamp)]
-    last = datetime.combine(day, time(HOURS[-1]), UK)
+    last = datetime.combine(day, time(LAST_HOUR), UK)
     return (min(last, max(closes).to_pydatetime()) if closes else last).astimezone(UK)
 
 
@@ -63,46 +46,12 @@ def starts_today(log_dir: Path, now: datetime) -> list[datetime]:
     return starts
 
 
-def judge(starts: Sequence[datetime], now: datetime) -> list[str]:
-    """Plain-words lines for the status page."""
-    late = [s for s in starts if s.minute >= ON_TIME_MINUTES]
-    line = "- Runs today (UK): " + (", ".join(f"{s:%H:%M}" for s in starts) or "none yet")
-    repeated = sorted(m for m, n in Counter(s.minute for s in late).items() if n >= 2)
-    if repeated:
-        line += (" -- DRIFT: " + ", ".join(f":{m:02d}" for m in repeated) + " more than "
-                 "once, so the hourly trigger has moved off :00 (the QT-13 fault); "
-                 "check QB2-Recorder's triggers")
-    elif len(late) == 1 and late[0] == starts[0]:
-        line += f" -- {late[0]:%H:%M} was the catch-up after switch-on (expected)"
-    elif late:
-        line += (f" -- OFF THE HOUR: {len(late)} of {len(starts)} ("
-                 + ", ".join(f"{s:%H:%M}" for s in late) + ")")
-    lines = [line]
+def judge(starts: Sequence[datetime], now: datetime) -> str:
+    """The status page's one line about today's run."""
+    line = "- Daily runs today (UK): "
+    if starts:
+        return line + ", ".join(f"{s:%H:%M}" for s in starts)
     local = now.astimezone(UK)
-    if local.weekday() < 5:
-        slots = [h for h in HOURS
-                 if datetime.combine(local.date(), time(h), UK) + GRACE <= local]
-        missed = [h for h in slots if not any(s.hour == h for s in starts)]
-        if missed:
-            lines.append("- Missed runs today: " + ", ".join(f"{h:02d}:00" for h in missed)
-                         + " (PC off or asleep?)")
-    return lines
-
-
-def pushes_today(push_log: Path, starts: Sequence[datetime], now: datetime) -> str:
-    """Pushes made today, and any :50 slot missed while the PC was evidently awake."""
-    local = now.astimezone(UK)
-    lines = push_log.read_text(encoding="utf-8").splitlines() if push_log.is_file() else []
-    pushed = [moment for line in lines if " pushed " in line
-              if (moment := datetime.fromisoformat(line.split()[0]).astimezone(UK)).date()
-              == local.date()]
-    slots = ([datetime.combine(local.date(), at, UK) for at in PUSH_SLOTS]
-             if local.weekday() < 5 else [])
-    missed = [s for s in slots if s + PUSH_NEAR <= local
-              and any(r <= s for r in starts) and any(r >= s for r in starts)
-              and not any(abs(p - s) <= PUSH_NEAR for p in pushed)]
-    line = f"- Status pushes today: {len(pushed)}"
-    if missed:
-        line += (" -- MISSED while the PC was awake: " + ", ".join(f"{s:%H:%M}" for s in missed)
-                 + " (check QB2-StatusPush's triggers)")
-    return line
+    due = local.weekday() < 5 and local.time() < RUN_AT
+    return line + ("none yet (due 10:20)" if due else "none yet (it runs when the PC is next turned on)"
+                   if local.weekday() < 5 else "none (weekend)")
