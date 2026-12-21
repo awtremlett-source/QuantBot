@@ -39,7 +39,8 @@ def main(argv: Sequence[str] | None = None, *, state: Path | None = None,
         if args.hold_cash:
             row = cash.clear_hold(advisor or record.Paths.default(), args.words, datetime.now(timezone.utc))
             print(f"HOLD-CASH cleared with your words, recorded verbatim ({row['at']}). The advisor may "
-                  "suggest buying back by its normal rule (R6) from its next run.")
+                  "buy back on paper from its next run: after a switch-off or a dead-man exit at the next London "
+                  "open (P26), after an urgent exit by its re-buy rule (R6).")
             return 0
         exited = args.pot == "advisor" and engine.after_exit(advisor or record.Paths.default())
         fresh = brakes.Brakes(state).clear_pause(args.words, pot=args.pot, after_exit=exited)

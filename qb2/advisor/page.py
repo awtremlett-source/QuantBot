@@ -67,7 +67,7 @@ def build(now: datetime, *, arm: date | None, days: Sequence[Mapping[str, Any]],
     if days:
         out += ["| session | held | VWRL close | value 1x costs | value 2x costs |", "|---|---|---|---|---|"]
         out += [f"| {d['session']} | skipped | no sane close | — | — |" if d.get("skipped") else   # QT-26 C
-                f"| {d['session']} | {'yes' if d['held'] else 'cash'} | £{float(d['close']):,.2f} | "
+                f"| {d['session']} | {'yes' if d['held'] else 'no: paper money'} | £{float(d['close']):,.2f} | "
                 f"{_money(d, '1')} | {_money(d, '2')} |" for d in days[-ROWS:]]
         out += ["", f"Reconciled today: {status.get('reconciled', 'not checked')}.", ""]
     else:
@@ -87,7 +87,7 @@ def build(now: datetime, *, arm: date | None, days: Sequence[Mapping[str, Any]],
     out += ["## The brake", "",
             "If the as-if pot falls 10% below its best value, the brake goes on: no new buys, and the "
             "safety stop tightens to 10%. While VWRL is held it clears by itself once the pot is back "
-            "within 5% of its best. After an URGENT-EXIT the pot is cash, which never climbs back, so "
+            "within 5% of its best. After an URGENT-EXIT the pot is all paper money, which never climbs back, so "
             "the buy-back would wait for ever: then only your own words clear it (the clear-pause "
             "tool, pot advisor), and the pot's best value restarts from that day. A 15% fall is a "
             "hold-off, and only your words clear that either.", ""]

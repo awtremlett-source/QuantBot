@@ -31,7 +31,7 @@ TUE = {"2026-10-27": [137.6, 138.0, 137.2, 137.8, 1]}            # invented: onl
 UNCHECKED_23 = ("UNCHECKED: Fri 23 Oct (2026-10-23) has no sane VWRL close -- the as-if record skips that "
                 "session, and the stop was checked only against later closes. Look at VWRL's close that "
                 "day yourself.")
-HOLDING_26 = ("holding VWRL as if bought (stop £117.91); VWRL closed £137.57 on 2026-10-26; as-if pot "
+HOLDING_26 = ("holding VWRL as if bought (stop £117.91); VWRL closed £137.57 on 2026-10-26; paper pot "
               "£6,945.11 (-0.78%) at 1x costs, £6,931.22 at 2x; brake OK")
 
 
@@ -64,13 +64,18 @@ WITHOUT_FRIDAY = ["2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-
 BEFORE = [("2026-10-20", False), ("2026-10-21", False), ("2026-10-22", False)]
 
 
+def _said(lines: list[str]) -> list[str]:
+    """The run's lines without QT-38's watch lines (test_qt38_watch.py), alerts beside the record."""
+    return [x for x in lines if not x.startswith(("RED: fast fall", "fast-fall check", "the core with"))]
+
+
 def test_a_run_with_no_skipped_session_reads_exactly_as_before(tmp_path: Path) -> None:
     """GUARD (green on the old code): Monday's real 20:26 run, Friday's close sane -- its lines
     replayed word for word and to the penny."""
     paths = _to_friday(tmp_path)
     lines = daily.run(MON_RUN, paths, shadows=False,
                       clean_root=_clean(tmp_path, [*WITHOUT_FRIDAY[:4], "2026-10-23", "2026-10-26"], "2026-10-26"))
-    assert lines == ["woke after 2 sessions: stops checked, 0 to act on (logged)", HOLDING_26, "reconciled: OK"]
+    assert _said(lines) == ["woke after 2 sessions: stops checked, 0 to act on (logged)", HOLDING_26, "reconciled: OK"]
     assert _days(paths) == [*BEFORE, ("2026-10-23", False), ("2026-10-26", False)]
 
 
@@ -89,7 +94,7 @@ def test_a_passed_over_session_is_a_skipped_row_named_unchecked_on_every_run(tmp
     paths = _to_friday(tmp_path)
     clean = _clean(tmp_path, WITHOUT_FRIDAY, "2026-10-26")
     lines = daily.run(MON_RUN, paths, clean_root=clean, shadows=False)
-    assert lines == [UNCHECKED_23, HOLDING_26, "reconciled: OK"]
+    assert _said(lines) == [UNCHECKED_23, HOLDING_26, "reconciled: OK"]
     assert _days(paths) == [*BEFORE, ("2026-10-23", True), ("2026-10-26", False)]
     skipped = state.rows(paths.log("days"))[3]
     assert skipped["close"] is None and skipped["held"] is True
@@ -98,7 +103,7 @@ def test_a_passed_over_session_is_a_skipped_row_named_unchecked_on_every_run(tmp
     assert f"- {UNCHECKED_23}" in page.split("## This week's suggestion")[0]
     assert "| 2026-10-23 | skipped | no sane close | — | — |" in page
     again = daily.run(TUE_0800, paths, clean_root=clean, shadows=False)
-    assert again == [UNCHECKED_23, HOLDING_26, "reconciled: OK"]
+    assert _said(again) == [UNCHECKED_23, HOLDING_26, "reconciled: OK"]
     assert _days(paths) == [*BEFORE, ("2026-10-23", True), ("2026-10-26", False)]
 
 
@@ -133,4 +138,4 @@ def test_a_late_close_never_moves_a_fill_already_recorded(tmp_path: Path) -> Non
     late = [*thursday, "2026-10-23", "2026-10-26", "2026-10-27"]
     lines = daily.run(TUE_RUN, paths, clean_root=_clean(tmp_path, late, "2026-10-27", close_22=117.0),
                       shadows=False)
-    assert not any(x.startswith("RED") for x in lines) and lines[-1] == "reconciled: OK"
+    assert not any(x.startswith("RED") for x in _said(lines)) and lines[-1] == "reconciled: OK"

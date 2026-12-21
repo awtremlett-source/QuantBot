@@ -195,7 +195,7 @@ def test_a_crossed_stop_says_sell_never_sells_and_the_rebuy_waits_behind_the_bra
     assert rebuy and rebuy[0]["session"] == str(DAYS[6])                 # 104.6 >= 95 x 1.10
     assert not rebuy[0]["allowed"] and "no new buys" in rebuy[0]["refusals"][0]   # the pot is braked
     assert "REFUSED" in paths.page.read_text(encoding="utf-8")
-    assert not any(x.startswith("RED") for x in lines)
+    assert [x for x in lines if x.startswith("RED") and "fast fall" not in x] == []   # (104.6 after 120: QT-38 E1)
 
 
 def test_a_week_away_is_caught_up_and_an_older_friday_shows_missed(tmp_path: Path) -> None:

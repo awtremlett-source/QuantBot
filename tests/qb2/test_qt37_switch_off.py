@@ -48,9 +48,9 @@ def test_a_sale_at_a_close_is_held_through_it_then_flat_cash_and_earns_no_gap() 
 def test_an_exit_row_is_read_as_a_sale_at_that_close_once_its_session_is_in() -> None:
     rows = [{"action": "BUY", "allowed": True, "at": "2025-03-02T20:00:00+00:00"},
             {"action": "SELL", "allowed": True, "at": "2025-03-20T06:00:00+00:00", "close_of": "2025-03-04"}]
-    assert scorecard.as_if(rows, WEEK) == [scorecard.Fill(WEEK[0], "BUY", rows[0]["at"]),
-                                           scorecard.Fill(WEEK[1], "SELL", rows[1]["at"], at_close=True)]
-    assert scorecard.as_if(rows, WEEK[:1]) == [scorecard.Fill(WEEK[0], "BUY", rows[0]["at"])]   # not yet in
+    assert scorecard.as_if(rows, WEEK) == [scorecard.Fill(WEEK[0], "BUY", str(rows[0]["at"])),
+                                           scorecard.Fill(WEEK[1], "SELL", str(rows[1]["at"]), at_close=True)]
+    assert scorecard.as_if(rows, WEEK[:1]) == [scorecard.Fill(WEEK[0], "BUY", str(rows[0]["at"]))]   # not yet in
 
 
 # ----------------------------------------------------------- HOLD-CASH (B3) and switch_off

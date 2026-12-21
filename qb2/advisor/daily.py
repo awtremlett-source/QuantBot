@@ -31,7 +31,7 @@ from typing import Any
 
 import pandas as pd
 
-from qb2.advisor import buy_back, cash, deadman, engine, held_back, live, page, price_check, scorecard, shadow, skips, state
+from qb2.advisor import buy_back, cash, deadman, engine, held_back, live, page, price_check, scorecard, shadow, skips, state, watch
 from qb2.data import clean_step, universe
 from qb2.execution.safety import ADVISOR, Blocked
 from qb2.guard import brakes, stops
@@ -137,11 +137,11 @@ def run(now: datetime, paths: state.Paths, *, clean_root: Path | None = None,
     lines += weekly(paths, now, arm, through, ledger, brake_log, clean_root, first_review)
     lines += buy_back.step(paths, now, bars, sessions, lse_sessions(arm, last_finished(now)),        # P26.6
                            lambda b: unsettled_on(through + timedelta(days=1), b, through, clean_root)[0])
-    fresh = scorecard.record(bars, sessions, scorecard.as_if(cash.book(paths), sessions),
-                             income, instrument)
-    red = scorecard.reconcile([r for r in written if not skips.is_skip(r)], fresh)
+    book, rows = scorecard.as_if(cash.book(paths), sessions), state.rows(paths.log("days"))
+    red = scorecard.reconcile([r for r in written if not skips.is_skip(r)], scorecard.record(bars, sessions, book, income, instrument))
     lines += [f"RED: the scorecard does not reconcile -- {x}" for x in red]
-    lines += skips.lines(state.rows(paths.log("days")), late) + today_line(now, paths, ledger, bars, through, red, clean_root)
+    lines += skips.lines(rows, late) + watch.lines(bars, sessions, rows, book, income, instrument)   # P26: alerts only
+    lines += today_line(now, paths, ledger, bars, through, red, clean_root)
     write_page(now, paths, arm, lines)
     return lines
 
@@ -210,15 +210,15 @@ def today_line(now: datetime, paths: state.Paths, ledger: stops.Ledger, bars: pd
     if rows:
         r = rows[-1]
         held = (f"holding VWRL as if bought (stop £{stop.level:,.2f})" if stop else cash.label(paths))
-        out.append(f"{held}; VWRL closed £{float(r['close']):,.2f} on {r['session']}; as-if pot "
+        out.append(f"{held}; VWRL closed £{float(r['close']):,.2f} on {r['session']}; paper pot "
                    f"£{float(r['value_1x']):,.2f} ({float(r['pct_1x']):+.2f}%) at 1x costs, "
                    f"£{float(r['value_2x']):,.2f} at 2x; brake {r['brake']}")
     return out + (["reconciled: OK"] if not red else [])
 
 
 def write_page(now: datetime, paths: state.Paths, arm: date, lines: Sequence[str]) -> None:
-    status = {"line": next((x for x in reversed(lines) if x.startswith(("holding", "in cash"))), "no line"),
-              "warnings": [x for x in lines if x.startswith(("UNCHECKED", "SKIPPED", "RED", "the weekly", "dead-man", "paper buy"))] + price_check.page_lines(paths, engine.TICKER),
+    status = {"line": next((x for x in reversed(lines) if x.startswith(("holding", "in paper money"))), "no line"),
+              "warnings": [x for x in lines if x.startswith(("UNCHECKED", "SKIPPED", "RED", "the weekly", "dead-man", "paper buy", "fast-fall", "stop touched", "the core"))] + price_check.page_lines(paths, engine.TICKER),
               "reconciled": "OK" if "reconciled: OK" in lines else "RED"}
     text = page.build(now, arm=arm, days=state.rows(paths.log("days")),
                       suggestions=state.rows(paths.log("suggestions")), runs=state.rows(paths.log("runs")),

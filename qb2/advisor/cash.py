@@ -98,10 +98,10 @@ def refusal(hold: dict[str, Any]) -> str:
 
 
 def label(paths: state.Paths) -> str:
-    """The page's 'in cash' words: why it is in cash, and HOLD-CASH if set."""
-    out, done = "in cash", state.rows(exits(paths))
+    """The page's words while out of the market (P26.2: never "cash" alone): why, and HOLD-CASH if set."""
+    out, done = "in paper money", state.rows(exits(paths))
     if done:
-        out += f" since the as-if sale at {done[-1]['close_of']}'s close ({done[-1]['reason']})"
+        out += f" since the paper sale at {done[-1]['close_of']}'s close ({done[-1]['reason']})"
     if (hold := holding(paths)) is not None:
         out += f"; {HOLD}: switched off since {hold['off_since']}; no buy-back until his own words"
     return out

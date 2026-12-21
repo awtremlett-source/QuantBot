@@ -6,8 +6,9 @@ inputs are fetched once a UK day; and no sizing, risk, order or advisor-decision
 
 from __future__ import annotations
 
+import json
 import math
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -46,14 +47,24 @@ def fake_paths(symbol: str) -> pd.Series:
     return pd.Series(100 * np.cumprod(1 + rng.normal(0, 0.01, 900)), index=days(900))
 
 
-def stores(calls: list[str]) -> dict[str, Any]:
+def stamped(folder: Path, now: datetime) -> None:
+    """The stores stamp each fetch with the real clock; a test's day is NOW. Without this the once-a-day test
+    passed only on 4 Dec 2026, the day it was written (QT-38 E2)."""
+    manifest = folder / "manifest.json"
+    rows = json.loads(manifest.read_text(encoding="utf-8"))
+    manifest.write_text(json.dumps({k: {**v, "fetched_at": now.isoformat()} for k, v in rows.items()}), encoding="utf-8")
+
+
+def stores(calls: list[str], now: datetime = NOW) -> dict[str, Any]:
     def inputs(*, folder: Path) -> Any:
         calls.append("inputs")
-        return failsafe_data.store(fetch=fake_inputs, folder=folder)
+        failsafe_data.store(fetch=fake_inputs, folder=folder)
+        stamped(folder, now)
 
     def paths(*, folder: Path) -> Any:
         calls.append("paths")
-        return brake_replay.store(fetch=fake_paths, folder=folder)
+        brake_replay.store(fetch=fake_paths, folder=folder)
+        stamped(folder, now)
 
     return {"inputs": inputs, "fetch_paths": paths}
 
@@ -83,6 +94,9 @@ def test_the_page_shows_the_label_and_each_signal(tmp_path: Path, store_of_vwrl:
     assert calls == ["inputs", "paths"]
     weather_page.step(NOW, None, paths, **stores(calls))
     assert calls == ["inputs", "paths"]                          # once a UK day: not fetched again
+    later = NOW + timedelta(days=3)
+    weather_page.step(later, None, paths, **stores(calls, later))
+    assert calls == ["inputs", "paths"] * 2                      # a new day: fetched again
 
 
 def test_a_fault_is_a_line_on_the_page_never_a_raise(tmp_path: Path, store_of_vwrl: None) -> None:
@@ -105,9 +119,17 @@ def test_the_stretch_line() -> None:
     months = (date(2026, 12, 2) - date(2026, 10, 20)).days / (365.25 / 12)
     average = (7140.7 / 7000.0) ** (1 / months) - 1
     assert stretch.line(rows, 7000.0) == (f"Stretch target 2.00%/month — actual 1.00% this month, "
-                                          f"{average:.2%} average since 2026-10-20")
+                                          f"{average:.2%} average since 2026-10-20, as of the close of 2026-12-02")
     assert math.isclose(stretch.STRETCH_MONTHLY, 0.02)
     assert stretch.line([], 7000.0).endswith("no as-if row yet")
+
+
+def test_the_stretch_line_says_which_close_it_is_from() -> None:
+    """QT-38 E2: his page said "1.71% this month" (3 Dec's row) beside a table ending on 4 Dec (+0.50%)."""
+    rows = [{"session": "2026-11-30", "value_1x": 6831.02}, {"session": "2026-12-03", "value_1x": 6948.14},
+            {"session": "2026-12-04", "value_1x": 6865.35}]
+    assert "actual 1.71% this month" in (old := stretch.line(rows[:2], 7000.0)) and old.endswith("close of 2026-12-03")
+    assert "actual 0.50% this month" in (new := stretch.line(rows, 7000.0)) and new.endswith("close of 2026-12-04")
 
 
 def all_modules() -> list[str]:

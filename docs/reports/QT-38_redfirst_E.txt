@@ -1,0 +1,13 @@
+QT-38 Part E, red first (21 Dec 2026)
+1. No code: tests/qb2/test_qt38_watch.py = collection ERROR (no qb2.advisor.watch).
+   test_qt36_weather_page::test_the_page_shows_the_label_and_each_signal was red on HEAD (the stores stamp the real day).
+2. Planted mutants, one at a time, each file restored:
+   RED   one-day limit 5% -> 6%: FAILED tests/qb2/test_qt38_watch.py::test_the_two_limits[closes0-True] - asse...
+   RED   three-session limit reads two sessions: FAILED tests/qb2/test_qt38_watch.py::test_the_two_limits[closes2-True] - asse...
+   RED   only the newest session is judged: FAILED tests/qb2/test_qt38_watch.py::test_the_alert_names_its_day_and_stays_five_sessions
+   RED   the stop raised on this close is used, not the one in force: FAILED tests/qb2/test_qt38_watch.py::test_a_stop_touched_in_the_day_but_held_at_the_close_is_said
+   RED   holding is the core's own book: FAILED tests/qb2/test_qt38_watch.py::test_the_core_against_simply_holding_hand_worked
+   RED   the page drops the alert lines: FAILED tests/qb2/test_qt38_watch.py::test_the_daily_run_puts_them_on_the_page
+   RED   the page says cash again: FAILED tests/qb2/test_qt38_watch.py::test_the_page_never_says_cash_alone - As...
+   RED   the stretch line loses its date: FAILED tests/qb2/test_qt36_weather_page.py::test_the_stretch_line - Assertion...
+   RED   the gauge never refetches: FAILED tests/qb2/test_qt36_weather_page.py::test_the_page_shows_the_label_and_each_signal

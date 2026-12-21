@@ -20,9 +20,14 @@ def _run(tmp: Path, *, apply: bool, words: str = "", seen: clock.ClockCheck = GO
          cap: list[str] | None = None) -> tuple[int, list[str], list[str]]:
     enabled: list[str] = []
     said: list[str] = []
+
+    def enable(name: str) -> str:
+        enabled.append(name)
+        return f"{name}: enabled"
+
     code = switch_on.run(apply=apply, words=words, paths=state.Paths.under(tmp), now=NOW,
                          clock_check=lambda: seen, cap_check=lambda: list(cap or []),
-                         enable=lambda name: enabled.append(name) or f"{name}: enabled", say=said.append)
+                         enable=enable, say=said.append)
     return code, enabled, said
 
 
@@ -52,7 +57,7 @@ def test_apply_without_his_words_or_with_a_failed_check_changes_nothing(tmp_path
     bad_clock = clock.ClockCheck(True, offset_seconds=42.0, round_trip_seconds=0.05)
     for kwargs in ({"words": "  "}, {"words": "GO", "seen": bad_clock}, {"words": "GO", "cap": ["not capped"]},
                    {"words": "GO", "seen": clock.ClockCheck(False, error="no server")}):
-        code, enabled, said = _run(tmp_path, apply=True, **kwargs)       # type: ignore[arg-type]
+        code, enabled, said = _run(tmp_path, apply=True, **kwargs)
         assert code == 2 and enabled == [] and any(x.startswith("REFUSED") for x in said), kwargs
     assert deadman.armed(state.Paths.under(tmp_path)) is None
 
