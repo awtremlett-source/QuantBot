@@ -45,7 +45,8 @@ to v1 and are frozen.
 | `sizing/` | position sizing, risk limits, the trailing-stop ledger |
 | `execution/` | the broker doorway: demo orders, throttle, killswitch, fill recorder |
 | `ui/` | the operator's screens |
-| `tools/` | scripts run by hand; `capped.py` + `governor.py` = the operator's resource cap (QT-23R); `run_window.py` = heavy work waits for the recorder (QT-27); `capped --clear-of-schedule -- <runner>` also waits until no scheduled run is due within 15 minutes (QT-29); `work_items.py` + `work_door.py` = the work-item front door and commit gate (WI-0001); `backtest_go.py` = back-testing ended (P24): every back-test door refuses without his words in data/research/BACKTEST_GO.json, dated within 24 h (QT-37A) |
+| `tools/` | scripts run by hand; `capped.py` + `governor.py` = the operator's resource cap (QT-23R); `run_window.py` = heavy work waits for the recorder (QT-27); `capped --clear-of-schedule -- <runner>` also waits until no scheduled run is due within 15 minutes (QT-29); `work_items.py` + `work_door.py` = the work-item front door and commit gate (WI-0001); `backtest_go.py` = back-testing ended (P24): every back-test door refuses without his words in data/research/BACKTEST_GO.json, dated within 24 h (QT-37A); `daily_run.py` = the one scheduled run a day, `real_money_go.py` = the real-money lock, `switch_on.py` (QT-38) |
+| `ideas/` | the ideas paper pot (QT-38, `docs/research/ideas_forward_prereg.md`): paper money, forward only, no path to an order |
 
 ## The resource cap (operator, 2026-10-20 — a fence)
 

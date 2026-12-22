@@ -15,6 +15,7 @@ import pytest
 from qb2.advisor import deadman
 from qb2.data import earnings_step
 from qb2.data.front_door import WriterLock
+from qb2.ideas import run as ideas
 from qb2.ingest import close_feeds, recorder
 from qb2.tools import daily_run, governor, record_now, run_times, status_push, switch_on
 
@@ -39,6 +40,14 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
         calls.append("status push")
         return 0
 
+    def payouts(*a: object, **k: object) -> str:
+        calls.append("payouts")
+        return "Payouts: refreshed"
+
+    def paper_ideas(*a: object, **k: object) -> list[str]:
+        calls.append("ideas")
+        return ["nothing to do today"]
+
     monkeypatch.setattr(governor, "run_capped", lambda module, argv=None: None)
     monkeypatch.setattr(record_now, "LOG_DIR", tmp_path / "logs")
     monkeypatch.setattr(record_now, "RECORDER_LOCK", tmp_path / "recorder.lock")
@@ -46,6 +55,8 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
     monkeypatch.setattr(earnings_step, "after_daily", after)
     monkeypatch.setattr(earnings_step, "advise", advise)
     monkeypatch.setattr(status_push, "main", push)
+    monkeypatch.setattr(ideas, "refresh", payouts)
+    monkeypatch.setattr(ideas, "step", paper_ideas)
     monkeypatch.setattr(recorder, "capture_incremental", lambda *a, **k: pytest.fail("intraday recording ran"))
     return calls
 
@@ -56,7 +67,7 @@ def _log(tmp: Path) -> str:
 
 def test_one_run_does_the_whole_day_in_order_and_finishes(tmp_path: Path, world: list[str]) -> None:
     assert daily_run.main([]) == 0
-    assert world == ["second prices", "daily store", "advisor", "status push"]
+    assert world == ["second prices", "payouts", "daily store", "advisor", "ideas", "status push"]
     text = _log(tmp_path)
     lines = text.splitlines()
     assert lines[0].startswith("==== run started ") and lines[-1].startswith("==== run finished exit=0")
@@ -82,6 +93,20 @@ def test_an_advisor_that_stopped_is_not_a_run_but_the_page_is_still_pushed(
     assert daily_run.main([]) == 1
     assert deadman.DONE_LINE not in _log(tmp_path) and "ADVISOR STOPPED: planted" in _log(tmp_path)
     assert world[-1] == "status push" and deadman.good_runs(tmp_path / "logs", datetime.now(UTC)) == set()
+
+
+def test_a_red_or_broken_idea_is_a_warning_and_the_day_still_counts(
+        tmp_path: Path, world: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ideas, "step", lambda *a, **k: ["RED: ideas: planted"])
+    assert daily_run.main([]) == 1
+    assert "! RED: ideas: planted" in _log(tmp_path) and deadman.DONE_LINE in _log(tmp_path)
+
+    def boom(*a: object, **k: object) -> str:
+        raise OSError("planted")
+    monkeypatch.setattr(ideas, "step", boom)
+    monkeypatch.setattr(ideas, "refresh", boom)
+    assert daily_run.main([]) == 1 and world[-1] == "status push"
+    assert "advisor" in world[-3:]                                    # a payout fault never stops the advisor
 
 
 @pytest.mark.parametrize("broken", ["gather", "push"])

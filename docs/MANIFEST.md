@@ -1,6 +1,6 @@
 # MANIFEST — QuantBot system inventory (single page)
 
-Updated: 2026-11-10 (QT-31). What exists, what is proven, and what must be true before
+Updated: 2026-12-21 (QT-38). What exists, what is proven, and what must be true before
 this logic leaves NVDA or this laptop.
 
 ## ENVIRONMENT
@@ -29,8 +29,8 @@ this logic leaves NVDA or this laptop.
     paid, converted at the boundary and checked against the price it came from ·
     daily.py daily bars + GBP/USD. All three carry knowable_time, so a back-test
     cannot use a fact before it was published
-  - qb2/research/total_return.py P3's number: return in POUNDS = price + dividends
-    + FX; never Adj Close (dividends twice)
+  - qb2/research/total_return.py P3's number: POUNDS = price + dividends + FX;
+    never Adj Close
   - qb2/data/access.py THE way a strategy reads bars; enforces the minute label
     (MINUTE_OK / FIVE_MIN_ONLY) so a series of real gaps never reaches a model
   - qb2/execution/ t212_client.py (GET-only) · costs.py · fill_recorder.py ·
@@ -50,16 +50,16 @@ this logic leaves NVDA or this laptop.
     s6_results.py (S6 batch 1) · signals/s6_rules.py · data/data_fingerprint.py ·
     (QT-21) data/cross_bar.py (daily unit-break/filler quarantine) · rank_null.py
     · (QT-26) ingest/refetch.py (re-fetch vs store) · advisor/skips.py · (QT-27/28)
-    model/ + cm_*.py (S6 batch 2) · tools/run_window.py · (QT-29)
-    advisor/bot_pot.py (P21; RETIRED QT-36) · `capped
-    --clear-of-schedule -- <runner>` · (QT-30)
+    model/ + cm_*.py · tools/run_window.py · advisor/bot_pot.py
+    (RETIRED QT-36) · `capped --clear-of-schedule -- <runner>` · (QT-30)
     advisor/price_check.py · ingest/close_feeds.py, news_record.py · (QT-36) guard/weather.py,
     failsafe.py, failsafe_*.py (S5b), advisor/weather_page.py, stretch.py
+    · (QT-38) advisor/buy_back.py, watch.py · qb2/ideas/ (the ideas paper pot, forward only)
   - qb2/tools/ build_universe.py (writes docs/universe/) · first_light.py (charts
-    from CLEAN only) · sample_delay.py (measures FACTS row o) · delay_count.py
-    (which samples count; red under 3/session) · status_push.py (QB2-StatusPush
-    task: hourly status → orphan branch "status", secret scan first) · record_now.py (hourly top-up
-    vs after-hours catch-up; one writer; a per-name ledger) ·
+    from CLEAN only) · sample_delay.py, delay_count.py (unused
+    since QT-38) · status_push.py (status →
+    orphan branch "status", secret scan first) · (QT-38) daily_run.py (THE one run a day,
+    QB2-Recorder 10:20 UK) · real_money_go.py (the lock) · record_now.py (by hand only) ·
     run_recorder.bat (a log per run, kept 30 days) · fingerprint.py · clear_pause.py
     (his words clear a pause) · backtest_go.py (P24, QT-37A)
 - logs/recorder/ one log per recorder run, gitignored, 30 days

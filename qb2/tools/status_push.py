@@ -45,6 +45,7 @@ STATUS_REF = "refs/heads/status"           # never main: the only ref we push
 STATUS_PATH = ("status", "recorder_status.md")
 ADVISOR_PAGE = REPO_ROOT / "logs" / "advisor" / "advisor.md"    # QT-23 D: beside it, same scan
 BOT_POT_PAGE, WEATHER_PAGE = ADVISOR_PAGE.parent / "bot_pot.md", ADVISOR_PAGE.parent / "weather.md"   # QT-29 B4 (frozen, QT-36 C1); QT-36 D2
+IDEAS_PAGE = ADVISOR_PAGE.parent / "ideas.md"                    # QT-38 F6
 REMOTE = "origin"
 
 UK = ZoneInfo("Europe/London")
@@ -157,8 +158,8 @@ def publish(status: Path, log: Path, repo: Path, *, env_values: Mapping[str, str
     return 0
 
 
-def advisor_page(out: Path, pages: Sequence[Path] = (ADVISOR_PAGE, WEATHER_PAGE, BOT_POT_PAGE)) -> Path:
-    """The advisor's page, the weather block (QT-36 D2) and the bot pot's frozen block, written to ``out``."""
+def advisor_page(out: Path, pages: Sequence[Path] = (ADVISOR_PAGE, WEATHER_PAGE, IDEAS_PAGE, BOT_POT_PAGE)) -> Path:
+    """The advisor's page, the weather block (QT-36 D2), the ideas (QT-38 F6) and the bot pot's frozen block, written to ``out``."""
     if not (parts := [p.read_text(encoding="utf-8").rstrip("\n") for p in pages if p.is_file()]):
         return pages[0]                  # no page yet: publish skips a missing one, never a stale copy
     out.write_text("\n".join(parts) + "\n", encoding="utf-8", newline="\n")

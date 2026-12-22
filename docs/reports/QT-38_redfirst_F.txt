@@ -1,0 +1,19 @@
+QT-38 Part F, red first (21-22 Dec 2026; registered in efa63bf before the code)
+1. No code: tests/qb2/test_qt38_ideas.py = collection ERROR (no qb2.ideas).
+2. Planted mutants, one at a time, each file restored:
+   RED   a paper trade fills at once, back-dated: tests/qb2/test_qt38_ideas.py::test_the_month_end_buys_the_one_strongest_fund_at_the_next_open
+   RED   2x costs charged at 1x: tests/qb2/test_qt38_ideas.py::test_the_month_end_buys_the_one_strongest_fund_at_the_next_open
+   RED   a missing figure scored as zero: tests/qb2/test_qt38_ideas.py::test_a_missing_pound_rate_is_never_scored_as_zero
+   RED   the stop never fires: tests/qb2/test_qt38_ideas.py::test_a_crossed_stop_sells_at_the_next_open_and_waits_for_the_next_month
+   RED   three clean funds are enough: tests/qb2/test_qt38_ideas.py::test_fewer_than_four_funds_is_not_started_and_named[a missing close]
+   RED   a falling best fund is bought: tests/qb2/test_qt38_ideas.py::test_best_at_or_below_zero_stays_in_paper_money
+   RED   payouts left out of the signal: tests/qb2/test_qt38_ideas.py::test_a_payout_counts_in_the_six_month_return
+   RED   a missed month is decided late: tests/qb2/test_qt38_ideas.py::test_a_month_seen_too_late_is_missed - a...
+   RED   4% limit becomes 3%: tests/qb2/test_qt38_ideas.py::test_every_result_not_traded_is_counted_by_its_reason
+   RED   unclear timing is traded: tests/qb2/test_qt38_ideas.py::test_every_result_not_traded_is_counted_by_its_reason
+   RED   a late signal is traded: tests/qb2/test_qt38_ideas.py::test_a_run_too_late_for_the_next_open_does_not_trade
+   RED   results from before the arm time judged: tests/qb2/test_qt38_ideas.py::test_results_from_before_the_arm_time_are_never_judged
+   RED   the smaller rise goes first: tests/qb2/test_qt38_ideas.py::test_five_slots_the_larger_rise_first_and_the_rest_counted
+   RED   scored before the arm date: tests/qb2/test_qt38_ideas.py::test_nothing_is_scored_before_the_arm_date
+   RED   the reconciliation is dropped: tests/qb2/test_qt38_ideas.py::test_a_written_row_that_moves_is_red - a...
+   RED   a path to a locked door: tests/qb2/test_qt38_ideas.py::test_no_path_from_the_ideas_to_an_order_the_firewall_or_a_locked_door

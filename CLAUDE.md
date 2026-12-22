@@ -2,8 +2,8 @@
 
 ## Mission & phase
 Trading 212 PRACTICE account, judged in % GBP total return (FX + dividends) after
-costs vs a do-nothing index fund (D3). BOT 30%: automatic, SAME DAY, flat overnight
-(P4), Simons' method. ADVISOR 70%: suggests only, operator trades, weeks–12 months.
+costs vs a do-nothing index fund (D3). BOT 30%: RETIRED (P23). One run a day,
+10:20 UK (P26); real money locked. ADVISOR 70%: suggests only, operator trades, weeks–12 months.
 v1 = frozen baseline v2 must beat out-of-sample at 2× costs. Laptop sometimes
 off → loops catch-up-safe.
 Operator is a beginner: teach first, define terms on first use, decisions as

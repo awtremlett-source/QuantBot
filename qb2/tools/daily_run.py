@@ -2,10 +2,12 @@
 
 QB2-Recorder starts it with pythonw (no window), and it wraps itself in QuantBot's cap first. In order:
 1. the second prices for VWRL's and VWRP's closes (close_feeds.gather);
-2. the daily store's top-up, then the earnings dates (earnings_step.after_daily);
+2. the payouts the core and the ideas are credited with (ideas/run.refresh), the daily store's top-up, then the
+   earnings dates (earnings_step.after_daily);
 3. the advisor's daily job: the dead-man switch, the stop, the shadows, the weekly review, the way back in,
    and its page (earnings_step.advise -> advisor/daily.py, weather_page.py);
-4. the status push, as this run's last step.
+4. the ideas paper pot and its page block (ideas/run.step);
+5. the status push, as this run's last step.
 No 1-minute, 5-minute or hourly recording, no delay samples, no news: they served the retired bot (P23).
 
 Safe to run twice: each step does its work once per finished session, and a close the provider had not
@@ -28,6 +30,7 @@ from typing import Any
 from qb2.advisor import deadman, state
 from qb2.data import earnings_step
 from qb2.data.front_door import StoreLocked, WriterLock
+from qb2.ideas import run as ideas
 from qb2.ingest import close_feeds
 from qb2.tools import governor, record_now, status_push
 
@@ -71,12 +74,19 @@ def steps(say: Callable[[str], None], today: date) -> list[str]:
         say(deadman.DONE_LINE)
         return told
 
+    def paper_ideas() -> None:
+        told = ideas.step(_utcnow(), state.Paths.default())
+        say("  Ideas: " + " · ".join(told))
+        warnings.extend(x for x in told if x.startswith("RED"))
+
     def push() -> None:
         if (code := status_push.main([])) != 0:
             raise RuntimeError(f"exit {code}: see logs/status_push/push.log")
 
     warnings += _guarded("second prices", lambda: close_feeds.gather(_utcnow(), _positions, say), say)
+    warnings += _guarded("payouts", lambda: say("  " + ideas.refresh(_utcnow(), ideas.beside(state.Paths.default()))), say)
     warnings += _guarded("daily store", lambda: say("  " + earnings_step.after_daily(_utcnow(), advisor=advisor)), say)
+    warnings += _guarded("ideas", paper_ideas, say)
     warnings += _guarded("old logs", lambda: record_now.rotate_logs(today=today), say)
     return warnings + _guarded("status push", push, say)
 
